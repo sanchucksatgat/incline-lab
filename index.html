@@ -64,7 +64,7 @@ canvas.zoomable{cursor:zoom-in}
 @media(max-width:600px){.hide-s{display:none}header p{font-size:14px}}
 button[aria-pressed=true].mode{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600;box-shadow:0 0 0 3px light-dark(#ffd9cc,#5a2a1c)}
 button.done{border-color:var(--ok)}
-.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translate(-50%,20px);background:#16181d;color:#fff;padding:12px 18px;border-radius:12px;z-index:70;box-shadow:0 6px 20px #0006;opacity:0;transition:opacity .2s,transform .2s;pointer-events:none;font-weight:600;max-width:90vw;text-align:center}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translate(-50%,20px);background:#16181d;color:#fff;padding:12px 18px;border-radius:12px;z-index:70;pointer-events:none;box-shadow:0 6px 20px #0006;opacity:0;transition:opacity .2s,transform .2s;pointer-events:none;font-weight:600;max-width:90vw;text-align:center}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 @keyframes fl{0%{box-shadow:0 0 0 0 var(--acc)}100%{box-shadow:0 0 0 14px transparent}}
 .flash{animation:fl .6s ease-out}
@@ -331,7 +331,7 @@ fieldset.plain{border:0;padding:0;margin:0}
 <input type="range" id="fixK" min="0" max="1" value="0" style="width:100%;margin-top:8px" aria-label="확인할 프레임">
 <div class="fixnav"><button id="fWide" aria-pressed="false">자 전체 보기</button><button id="fPrev" aria-label="이전 프레임">◀</button><button id="fNext" aria-label="다음 프레임">▶</button><button id="fBad">문제 프레임 찾기 ▶</button><span class="pill" id="fixLabel"></span></div>
 <div class="fixnav"><label class="row" style="gap:6px"><input type="checkbox" id="fixExcl" style="min-height:auto;width:22px;height:22px">이 프레임 빼기</label><button id="fixUndo" hidden>자동 값으로 되돌리기</button></div>
-<p class="tip">초록 원이 구슬에 맞지 않으면, 사진에서 구슬 가운데를 누르세요(두 손가락으로 확대 가능). 회색 점은 다른 프레임에서 찾은 구슬 자리예요.</p>
+<p class="tip">분홍 원이 구슬에 맞지 않으면, 사진에서 구슬 가운데를 누르세요(두 손가락으로 확대 가능). 하늘색 원은 직접 고친 값, 빨간 원은 뺀 값, 노란 점은 다른 프레임에서 찾은 구슬 자리예요.</p>
 <canvas id="cvXt0" width="800" height="220" style="width:100%;margin-top:6px;cursor:pointer"></canvas>
 <p class="tip">그래프의 점을 누르면 그 프레임으로 가요. 점: 측정한 위치 · 파란 점: 직접 고친 값 · 빨간 ×: 튀어서 뺀 값 · 세로선: 지금 보는 프레임</p>
 <div class="next"><button class="pri" id="go4">다음: 스트로보 사진</button></div>
@@ -413,9 +413,17 @@ fieldset.plain{border:0;padding:0;margin:0}
 <div class="grid2">
 <div>
 <h3>스마트폰으로 기울기 재기</h3>
-<p class="tip">폰을 자 위에 길이 방향으로 눕혀 ① 재고, 그 자리에서 폰을 180° 돌려 ② 잽니다. 이렇게 두 번 재면 센서 자체의 영점 오차가 지워져요. 아이폰은 처음 누를 때 ‘동작 및 방향 접근’ 허용 창이 뜨면 ‘허용’을 누르세요.</p>
+<svg viewBox="0 0 640 210" role="img" aria-label="폰을 화면이 위로 오게 자 위에 길게 눕혀 한 번 재고, 같은 자리에서 180도 돌려 한 번 더 재는 그림" style="width:100%;height:auto;display:block;margin:6px 0">
+<g id="tf0"><path d="M20 150 L290 118" stroke="#c9a63c" stroke-width="9" stroke-linecap="round"/><path d="M12 168H300" stroke="currentColor" stroke-width="2" opacity=".5"/><rect x="262" y="124" width="22" height="43" rx="3" fill="#6aa8ff"/>
+<g transform="translate(155 122) rotate(-6.8)"><rect x="-72" y="-9" width="144" height="13" rx="6" fill="#23262d" stroke="#8a8f98"/><rect x="-60" y="-10" width="120" height="3" fill="#7fd6ff"/></g></g>
+<g transform="translate(330 0)"><path d="M20 150 L290 118" stroke="#c9a63c" stroke-width="9" stroke-linecap="round"/><path d="M12 168H300" stroke="currentColor" stroke-width="2" opacity=".5"/><rect x="262" y="124" width="22" height="43" rx="3" fill="#6aa8ff"/>
+<g transform="translate(155 122) rotate(-6.8)"><rect x="-72" y="-9" width="144" height="13" rx="6" fill="#23262d" stroke="#8a8f98"/><rect x="-60" y="-10" width="120" height="3" fill="#7fd6ff"/></g></g>
+<g font-size="17" font-weight="700" text-anchor="middle" fill="currentColor"><text x="155" y="26">① 그대로 눕혀 재기</text><text x="485" y="26">② 같은 자리에서 180° 돌려 재기</text>
+<g font-size="14" font-weight="600"><text x="155" y="60" fill="#ff5a2e">화면이 위로</text><text x="218" y="93">윗부분 →</text><text x="422" y="93">← 윗부분</text><text x="155" y="194">폰을 자와 나란히 길게</text><text x="485" y="194">손을 떼고 2초 기다리기</text></g></g>
+<path d="M455 62 a30 14 0 1 1 58 2" fill="none" stroke="#ff5a2e" stroke-width="4"/><path d="M506 58 l8 12 l8 -13z" fill="#ff5a2e"/></svg><p class="tip">버튼을 누른 뒤 손을 떼고 2초 기다리세요. 두 번 재면 센서 영점 오차와 카메라가 튀어나온 만큼의 기울어짐이 지워져요. 아이폰은 처음에 ‘허용’을 누르세요.</p>
 <div class="row"><button id="tiltA">① 정방향 재기</button><button id="tiltB">② 180° 돌려 재기</button></div>
-<p id="tiltLive" class="tip" aria-live="polite"></p>
+<p style="margin:8px 0 2px">지금 기울기 <b id="tiltNow" style="font-size:26px;font-variant-numeric:tabular-nums">–</b></p>
+<p id="tiltLive" class="tip" aria-live="polite" style="margin-top:0"></p>
 <div id="manualTilt">
 <p class="tip">센서를 쓸 수 없으면 수평계 앱으로 같은 방법으로 두 번 재서 넣으세요. 두 값의 평균이 기울기예요. 0.1°나 0.01° 단위로 보이는 수평계 앱이 좋아요(아이폰 ‘측정’ 앱의 수평은 1° 단위).</p>
 <div class="row">
@@ -428,6 +436,7 @@ fieldset.plain{border:0;padding:0;margin:0}
 <label class="f">기울기 θ(°)<input type="number" id="theta" step="0.01" style="width:120px"></label>
 <label class="f">불확도 ±(°)<input type="number" id="dtheta" step="0.01" value="0.1" style="width:110px"></label>
 <label class="f">구슬 지름(cm)<input type="number" id="ballD" step="0.01" style="width:120px"></label>
+<label class="f">구슬이 구르는 곳<select id="track"><option value="st">STAEDTLER 자 가운데 홈</option><option value="flat">평평한 면</option></select></label>
 </div>
 </div>
 <div>
@@ -435,6 +444,14 @@ fieldset.plain{border:0;padding:0;margin:0}
 <div id="cmpBars"></div>
 <div class="kv" id="cmpKv" style="margin-top:10px"></div>
 </div>
+</div>
+<h3>오차를 줄이려면</h3>
+<div id="diag"></div>
+<div style="border:1px solid var(--line);border-radius:12px;padding:12px;margin:10px 0">
+<b>기울기를 바꿔 여러 번 재기</b>
+<p class="tip" style="margin:4px 0 8px">받침을 2~3가지 높이로 바꿔 재고 모으면, 직선의 기울기에서 마찰의 영향을 뺀 값을 구할 수 있어요. 한 번 잰 값보다 훨씬 믿을 만해요.</p>
+<div class="row"><button id="trAdd">이번 결과 모으기</button><button id="trClr">모두 지우기</button></div>
+<div id="trList" style="margin-top:8px"></div><canvas id="gTr" width="600" height="260" style="width:100%" hidden></canvas><p id="trFit" class="tip" style="font-size:15px"></p>
 </div>
 <h3>오차 분석</h3>
 <div class="grid2">
@@ -467,6 +484,7 @@ fieldset.plain{border:0;padding:0;margin:0}
 <label class="f">모둠<input id="sgroup" style="width:90px" autocomplete="off"></label>
 </div>
 <div id="mySum" class="kv" style="margin-top:10px"></div>
+<div id="sendImgW" hidden style="margin-top:10px"><b>함께 제출할 스트로보 사진</b><img id="sendImg" alt="함께 제출할 스트로보 사진" style="display:block;width:100%;border-radius:10px;margin-top:6px"></div>
 <div class="row" style="margin-top:10px"><button class="pri" id="submit">게시판에 제출</button><span id="subMsg" class="tip"></span></div>
 <p class="tip" id="againTip">다시 제출하면 내 이전 결과가 바뀝니다.</p>
 </div>
@@ -806,7 +824,7 @@ const Core = (() => {
       for (let it = 0; it < 30; it++) { const m = (lo + hi) / 2; PR = m; Pat = i => PL + (PR - PL) * (i - cL) / (cR - cL); if (posOf(total) > tR) hi = m; else lo = m; }
     }
     const slope = (PR - PL) / (cR - cL), Pt = t => PL + slope * (t - tmin - cL);
-    return { d: best.d, P: best.P, PL, PR, slope, Pt, q: best.q, tL, tR, posOf, at: t => ({ x: a.x + t * ux + best.d * nx, y: a.y + t * uy + best.d * ny }) };
+    return { d: best.d, P0: best.P, P: best.P, PL, PR, slope, Pt, q: best.q, tL, tR, posOf, at: t => ({ x: a.x + t * ux + best.d * nx, y: a.y + t * uy + best.d * ny }) };
   }
   // 고화질 사진에서 눈금 위치 다듬기: x(cm) = 처음 추정 + 양 끝 이동 + 가운데 휨(원근). cm 숫자·긴 눈금이 가장 잘 겹치는 값을 찾음
   function rulerRefine(g, W, H, rf, u, mL, lenCm) {
@@ -845,7 +863,13 @@ const Core = (() => {
     for (const h of [.5 * q, .25 * q, .1 * q]) for (let it = 0, go = true; go && it < 12; it++) { go = false; for (const [ax, ay, ar] of [[h, 0, 0], [-h, 0, 0], [0, h, 0], [0, -h, 0], ...(rs.length > 1 ? [[0, 0, h], [0, 0, -h]] : [])]) { const s = sc(b.x + ax, b.y + ay, b.r + ar); if (s > b.s) { b = { s, x: b.x + ax, y: b.y + ay, r: b.r + ar }; go = true; } } }
     return b;
   }
-  return { circleFit, rulerRefine, diffBlobs, ballTriple, rulerFit, gray, pyr, pickPatches, makeRegistrar, warpRGBA, median, findBall, toCm, fromCm, apply, invert, ident, polyfit };
+  // 스테들러 자는 0,5,10…에만 진한 동그라미가 있음: 5의 배수 자리가 이웃보다 진하면 번호가 맞은 것
+  function markScore(g, W, H, y, u, on) {
+    if (!on) return 1; const nx = -u.y, ny = u.x, P = y.P, dk = c => { const p = y.at(y.X(c)); let s = 0, m = 0, n = 0; const v = []; for (let a = -.32; a <= .33; a += .08) for (let b = -.45; b <= .46; b += .08) { const q = bil(g, W, H, p.x + (a * u.x + b * nx) * P, p.y + (a * u.y + b * ny) * P); if (!isNaN(q)) v.push(q); } if (!v.length) return 0; v.sort((a, b) => b - a); const w = v[Math.floor(v.length * .1)]; for (const q of v) s += Math.min(60, Math.max(0, w - q)); return s / v.length; };
+    let five = 0, oth = 0, n5 = 0, no = 0; for (let c = 5; c <= 39; c++) { const d = dk(c); if (c % 5 === 0) { five += d; n5++; } else { oth += d; no++; } }
+    return 1 + .5 * Math.max(-.3, Math.min(1, (five / n5) / (oth / no + .5) - 1));
+  }
+  return { markScore, circleFit, rulerRefine, diffBlobs, ballTriple, rulerFit, gray, pyr, pickPatches, makeRegistrar, warpRGBA, median, findBall, toCm, fromCm, apply, invert, ident, polyfit };
 })();
 if (typeof module !== 'undefined') module.exports = Core;
 
@@ -963,7 +987,7 @@ addEventListener('resize', () => { clearTimeout(refit.t); refit.t = setTimeout(r
 const v = $('vid');
 const fc = document.createElement('canvas'), fctx = fc.getContext('2d', { willReadFrequently: true });
 function setVideo(url) {
-  stopPlay(); S.rot = null; 
+  stopPlay(); S.rot = null; S.flipped = S.turned = false; S.keepG = false; $('ballD').dataset.auto = ''; 
   S.ready = false; S.T = []; S.det = []; S.bg = null; S.line = null; S.ball = null;
   $('trackRes').hidden = true;
   v.src = url; v.load();
@@ -979,7 +1003,8 @@ v.addEventListener('error', () => { $('vidInfo').innerHTML = '<span class="err">
 v.addEventListener('loadedmetadata', async () => {
   if (!v.videoWidth) { v.dispatchEvent(new Event('error')); return; }
   if (!isFinite(v.duration)) await new Promise(r => { const f = () => { if (isFinite(v.duration)) { v.removeEventListener('durationchange', f); r(); } }; v.addEventListener('durationchange', f); v.currentTime = 1e7; setTimeout(r, 4000); }); // 앱에서 녹화한 영상은 길이가 비어 있을 수 있음
-  const tall = v.videoHeight > v.videoWidth; S.rot = tall ? 90 : 0;
+  const tall = v.videoHeight > v.videoWidth; S.rot = 0;
+  const ang = await rulerDir(); S.rot = ang === 'v' ? 90 : ang === 'h' ? 0 : tall ? 90 : 0; // 영상 비율이 아니라 자가 놓인 방향으로 판단
   layoutVideo();
   const fps = await estimateFps();
   S.fps = fps; $('fps').value = fps;
@@ -988,14 +1013,14 @@ v.addEventListener('loadedmetadata', async () => {
   $('scrub').max = S.N - 1; $('scrub').value = 0;
   $('vidInfo').textContent = `영상 길이 ${v.duration.toFixed(2)} s · ${fps} fps · ${S.N} 프레임 · 원본 ${v.videoWidth}×${v.videoHeight}`;
   if (Math.max(v.videoWidth, v.videoHeight) < 1200) $('vidInfo').innerHTML += '<br><span class="err">화질이 낮은 영상이에요.</span> 눈금과 구슬을 찾기 어려울 수 있어요. 위의 ‘고화질로 촬영하기’를 쓰거나, 폰의 카메라 앱에서 1080p 이상으로 찍은 뒤 ‘영상 고르기’로 올려 주세요.';
-  $('rotInfo').textContent = (tall ? '세로로 찍은 영상이라 가로로 돌렸어요. ' : '') + '자가 가로로 놓이고 자의 숫자가 바로 읽히게(0이 왼쪽) 맞춰 주세요.';
+  $('rotInfo').textContent = (S.rot ? '자가 가로로 보이게 영상을 돌렸어요. ' : '') + '자가 가로로 놓이고 자의 숫자가 바로 읽히게(0이 왼쪽) 맞춰 주세요.';
   $('rangeCard').hidden = false; $('how').open = false;
   updRange(); showScrub(0);
 });
 // 영상 방향(S.rot)과 분석 화질에 맞춰 화면 크기를 정함. 좌표가 바뀌므로 보정·추적은 처음부터
 function layoutVideo() {
   const side = S.rot % 180 !== 0, vw = side ? v.videoHeight : v.videoWidth, vh = side ? v.videoWidth : v.videoHeight, M = +$('quality').value;
-  const sc = Math.min(1, M / vw, Math.sqrt(M * M * 0.75 / (vw * vh)));
+  const sc = Math.min(1, M / vw, Math.sqrt(M * M * (vh > vw ? 1.2 : 0.75) / (vw * vh)));
   S.W = Math.round(vw * sc) & ~1; S.H = Math.round(vh * sc) & ~1; S.q = Math.max(1, S.W / 800);
   fc.width = S.W; fc.height = S.H; $('cvScrub').width = S.W; $('cvScrub').height = S.H;
   const hs = Math.min(1, 2560 / Math.max(vw, vh)); hiC.width = Math.round(vw * hs); hiC.height = Math.round(vh * hs); S.K = hiC.width / S.W;
@@ -1011,7 +1036,33 @@ function drawSrc(c, w, h) {
   else { c.translate(w / 2, h / 2); c.rotate(S.rot * Math.PI / 180); if (S.rot === 180) c.drawImage(v, -w / 2, -h / 2, w, h); else c.drawImage(v, -h / 2, -w / 2, h, w); }
   c.restore();
 }
-const turn = d => { if (!v.videoWidth || S.rot == null) return; S.rot = (S.rot + d + 360) % 360; layoutVideo(); showScrub(curK); };
+// 화면에서 밝고 길쭉한 것(자)이 가로('h')인지 세로('v')인지
+async function rulerDir() {
+  const m = 220 / Math.max(v.videoWidth, v.videoHeight), W = Math.round(v.videoWidth * m), H = Math.round(v.videoHeight * m), cv = document.createElement('canvas'); cv.width = W; cv.height = H; const c = cv.getContext('2d', { willReadFrequently: true });
+  const vote = { h: 0, v: 0 };
+  for (const f of [.35, .6, .85]) {
+    await seekTo(v.duration * f); c.drawImage(v, 0, 0, W, H); const g = Core.gray(c.getImageData(0, 0, W, H).data, W, H), so = Float32Array.from(g).sort();
+    for (const pc of [.55, .65, .75, .82, .88, .93]) {
+      const th = so[Math.floor(so.length * pc)], lab = new Uint8Array(W * H), st = [];
+      for (let i = 0; i < g.length; i++) {
+        if (lab[i] || g[i] <= th) continue; let n = 0, sx = 0, sy = 0, xx = 0, yy = 0, xy = 0; lab[i] = 1; st.push(i);
+        while (st.length) { const j = st.pop(), x = j % W, y = (j / W) | 0; n++; sx += x; sy += y; xx += x * x; yy += y * y; xy += x * y; for (const q of [x > 0 ? j - 1 : -1, x < W - 1 ? j + 1 : -1, j - W, j + W]) if (q >= 0 && q < g.length && !lab[q] && g[q] > th) { lab[q] = 1; st.push(q); } }
+        if (n < 150) continue; const mx = sx / n, my = sy / n, a = xx / n - mx * mx, b = xy / n - mx * my, d = yy / n - my * my, r = Math.sqrt((a - d) ** 2 / 4 + b * b), l1 = (a + d) / 2 + r, l2 = Math.max(.3, (a + d) / 2 - r);
+        const len = Math.sqrt(12 * l1), wid = Math.sqrt(12 * l2), fill = n / (len * wid); if (len < 90 || len / wid < 6 || fill < .7) continue;
+        const an = Math.abs(Math.atan2(2 * b, a - d) / 2); vote[an < Math.PI / 4 ? 'h' : 'v'] += len / wid * fill;
+      }
+    }
+  }
+  await seekTo(0); return vote.h > 1.5 * vote.v ? 'h' : vote.v > 1.5 * vote.h ? 'v' : null;
+}
+// 분석 화면을 d(90의 배수)만큼 돌리면서 찍어 둔 점도 함께 옮김
+async function turnWithMarks(d) {
+  const W0 = S.W, H0 = S.H, old = { ...cal }, R0 = +$('ballR').value, g = S.g, rf = S.rf; S.rot = (S.rot + d + 360) % 360; layoutVideo();
+  const f = S.W / (d % 180 ? H0 : W0), mp = p => p && (d === 90 ? { x: (H0 - p.y) * f, y: p.x * f } : d === 180 ? { x: (W0 - p.x) * f, y: (H0 - p.y) * f } : { x: p.y * f, y: (W0 - p.x) * f });
+  for (const k of ['p1', 'p2', 'ball']) cal[k] = mp(old[k]); $('ballR').value = R0 * f; S.g = g / f; S.rf = null; S.keepG = !!rf;
+  await seekTo(Math.min(v.duration - 1e-3, (S.start + 0.5) / S.fps)); drawSrc(hiX, hiC.width, hiC.height); cvCal.width = hiC.width; cvCal.height = hiC.height; refShown = S.start; S.refK = S.start; fitCal();
+}
+const turn = d => { if (!v.videoWidth || S.rot == null) return; S.rot = (S.rot + d + 360) % 360; if (d) { S.flipped = true; S.turned = false; } layoutVideo(); showScrub(curK); };
 $('rotL').addEventListener('click', () => turn(-90)); $('rotR').addEventListener('click', () => turn(90));
 $('quality').addEventListener('change', () => turn(0));
 
@@ -1049,9 +1100,9 @@ function drawPlay(k) {
   $('playMarkW').hidden = !S.ready;
   if (!S.ready || !$('playMark').checked || !S.T[k]) return;
   const f = cv.width / S.W, at = j => { const p = Core.apply(S.T[k], S.det[j]); return [p.x * f, p.y * f]; };
-  c.fillStyle = '#ffb39c'; for (let j = S.start; j < k; j++) if (S.det[j] && !S.det[j].excl) { const [x, y] = at(j); c.beginPath(); c.arc(x, y, 3 * f * S.q, 0, 7); c.fill(); }
+  c.fillStyle = '#ffe14d'; for (let j = S.start; j < k; j++) if (S.det[j] && !S.det[j].excl) { const [x, y] = at(j); c.beginPath(); c.arc(x, y, 3 * f * S.q, 0, 7); c.fill(); }
   const d = S.det[k]; if (!d) return; const [x, y] = at(k), r = S.ball.R * f;
-  c.strokeStyle = d.excl ? '#ff3b30' : '#3fcf8e'; c.lineWidth = 3 * f * S.q; c.beginPath(); c.arc(x, y, r * 1.15, 0, 7); c.stroke();
+  ballMark(c, x, y, r, cv.width / (cv.clientWidth || cv.width) * .8, d);
   c.font = `bold ${18 * f * S.q}px sans-serif`; c.textAlign = 'center'; c.lineWidth = 4 * f * S.q; c.strokeStyle = '#000b'; c.fillStyle = '#fff'; const t = d.cm.toFixed(2) + ' cm'; c.strokeText(t, x, y + r + 24 * f * S.q); c.fillText(t, x, y + r + 24 * f * S.q); c.textAlign = 'left';
 }
 let ppBusy = false, ppWant = null;
@@ -1091,11 +1142,14 @@ function estimateFps() {
   });
 }
 $('fps').addEventListener('change', () => { const f = +$('fps').value; if (f > 0) { S.fps = f; S.N = Math.max(2, Math.floor(v.duration * f + 1e-6)); $('scrub').max = S.N - 1; S.end = Math.min(S.end, S.N - 1); updRange(); } });
+let seekMT = null; // 방금 보인 프레임의 실제 시각(초). 폰 영상은 프레임 간격이 고르지 않아 이 값을 씀
 function seekTo(t) {
   return new Promise(res => {
-    let done = false; const fin = () => { if (!done) { done = true; res(); } };
-    const on = () => { v.removeEventListener('seeked', on); if (v.requestVideoFrameCallback) { v.requestVideoFrameCallback(fin); setTimeout(fin, 150); } else fin(); };
+    let done = false, sk = false, mt = null; seekMT = null;
+    const fin = () => { if (done) return; done = true; v.removeEventListener('seeked', on); seekMT = mt != null && Math.abs(mt - t) < 0.3 ? mt : null; res(); };
+    const on = () => { sk = true; if (mt != null || !v.requestVideoFrameCallback) fin(); else setTimeout(fin, 150); };
     v.addEventListener('seeked', on);
+    if (v.requestVideoFrameCallback) v.requestVideoFrameCallback((_, md) => { if (done) return; mt = md.mediaTime; if (sk) fin(); });
     if (Math.abs(v.currentTime - t) < 1e-4) t += 1e-4;
     v.currentTime = t;
     setTimeout(fin, 3000);
@@ -1166,7 +1220,7 @@ onEnter[2] = async () => {
     $('calInfo').textContent = '사진을 고화질로 불러오는 중…';
     await seekTo(Math.min(v.duration - 1e-3, (S.start + 0.5) / S.fps));
     drawSrc(hiX, hiC.width, hiC.height);
-    cvCal.width = hiC.width; cvCal.height = hiC.height; refShown = S.start;
+    cvCal.width = hiC.width; cvCal.height = hiC.height; refShown = S.start; S.refK = S.start;
     if (!+$('ballR').value || !cal.ball) $('ballR').value = Math.round(S.W / 48);
     cal.p1 = cal.p2 = cal.ball = null; S.rf = null; S.g = 0;
     fitCal();
@@ -1200,6 +1254,7 @@ async function autoCal() {
     }
     if (!tri) throw new Error('움직이는 구슬을 찾지 못했어요.');
     const [a, mid, b] = tri, L = Math.hypot(b.x - a.x, b.y - a.y);
+    if (Math.abs(b.y - a.y) > Math.abs(b.x - a.x) && !S.turned) { S.turned = true; S.rot = (S.rot + 90) % 360; layoutVideo(); return await onEnter[2](); } // 구슬이 세로로 굴러가면 화면을 돌려 자를 가로로
     let u = { x: (b.x - a.x) / L, y: (b.y - a.y) / L }; if (u.x < 0) u = { x: -u.x, y: -u.y };
     const R = Math.max(a.w, a.h) / 2;
     cal.ball = { x: a.x * F, y: a.y * F }; $('ballR').value = Math.max(3, R * F);
@@ -1209,9 +1264,18 @@ async function autoCal() {
     for (const len of sp.lens) { const f = Core.rulerFit(gS, W, H, a, u, R, (mid.x - a.x) * u.x + (mid.y - a.y) * u.y, len, sp.total); if (f && (!rf || f.q > rf.q)) { rf = f; rl = len; } await tick(); }
     if (rf && F > 1) { const r = rf; rf = { ...r, P: r.P * F, PL: r.PL * F, PR: r.PR * F, posOf: cm => r.posOf(cm) * F, Pt: t => r.Pt(t / F) * F, at: t => { const q = r.at(t / F); return { x: q.x * F, y: q.y * F }; } }; }
     S.rlen = rl;
+    // 스테들러 자는 눈금이 구슬 길 위쪽에 와야 숫자가 바로 보임. 아래쪽에서 찾았으면 위아래가 뒤집힌 화면
+    if (rf && rf.q >= 2 && sp.total && rf.d > 0.4 * R && !S.flipped) { S.flipped = true; S.rot = (S.rot + 180) % 360; layoutVideo(); return await onEnter[2](); }
     if (rf && rf.q >= 1.5) {
       await grab(S.start); const gH = Core.gray(fctx.getImageData(0, 0, S.W, S.H).data, S.W, S.H);
-      let z = null, zm = sp.mL; for (const m of sp.total ? [sp.mL] : [0.25, 0.5, 0.75, 1]) { const y = Core.rulerRefine(gH, S.W, S.H, rf, u, m, rl); if (y && (!z || y.q > z.q)) { z = y; zm = m; } await tick(); }
+      let z = null;
+      const cand = [rf]; if (sp.total) { // 자 끝을 잘못 잡았을 때를 위해: 눈금 간격을 고정하고 자의 왼쪽 끝·오른쪽 끝 기준으로 각각 놓아 봄
+        const at0 = rf.at, uni = (t0, P) => ({ ...rf, at: at0, posOf: cm => t0 + P * cm });
+        for (const P of new Set([rf.P, rf.PL, rf.PR, rf.P0 * F])) for (const t0 of [rf.tL * F, rf.tR * F - sp.total * P]) for (const sh of [-1, 0, 1]) cand.push(uni(t0 + sh * P, P));
+        cand.push(uni(rf.tL * F, (rf.tR - rf.tL) * F / sp.total));
+      }
+      const L0 = rf.tL * F, R0 = rf.tR * F, end = (y, m) => { if (!sp.total) return 1; const P = y.P, a = Math.abs(y.X(-m) - L0) / P, b = Math.abs(y.X(sp.total - m) - R0) / P; return Math.abs((R0 - L0) / sp.total / P - 1) < 0.04 ? 1 - 0.35 * Math.min(1, (a + b) / 2) : 0.8 - 0.1 * Math.min(1, Math.min(a, b)); };
+      for (const c of cand) for (const m of sp.total ? [sp.mL] : [0.25, 0.5, 0.75, 1]) { const y = Core.rulerRefine(gH, S.W, S.H, c, u, m, rl); if (y) { y.qq = y.q * end(y, m) * Core.markScore(gH, S.W, S.H, y, u, sp.total); if (!z || y.qq > z.qq) z = y; } await tick(); }
       if (z && z.q > 1.25) { const xm = z.X(rl / 2); rf = { ...rf, P: z.P, PL: z.PL, PR: z.PR, slope: z.slope, posOf: cm => z.X(cm - sp.mL), Pt: t => z.P + z.slope * (t - xm), at: z.at, rq: z.q, e: z.e }; }
     }
     if (!rf || rf.q < 1.5) { S.rf = null; setMode(cal.p1 ? 'ball' : 'p1'); am.innerHTML = '구슬은 찾았지만 <span class="err">자 눈금은 자동으로 찾지 못했어요.</span> 전체 사진에서 ①, ② 눈금을 직접 찍어 주세요.'; return; }
@@ -1221,7 +1285,7 @@ async function autoCal() {
   } catch (err) { am.innerHTML = `<span class="err">${esc(err.message)}</span> 전체 사진에서 직접 표시해 주세요.`; }
   finally { btn.disabled = false; drawCal(); }
 }
-$('autoCal').addEventListener('click', autoCal);
+$('autoCal').addEventListener('click', () => { S.flipped = S.turned = false; autoCal(); });
 function rulerLabels() {
   const a = $('c1').value, b = $('c2').value;
   $('mP1').textContent = `① ${a} cm${cal.p1 ? ' ✓' : ''}`; $('mP2').textContent = `② ${b} cm${cal.p2 ? ' ✓' : ''}`; $('mB').textContent = `구슬${cal.ball ? ' ✓' : ''}`;
@@ -1311,10 +1375,12 @@ document.querySelectorAll('.inset').forEach(el => {
   const end = () => { st = null; };
   el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end);
 });
-$('go3').addEventListener('click', () => {
+$('go3').addEventListener('click', async () => {
   if (!cal.p1 || !cal.p2 || !cal.ball || $('c1').value === $('c2').value) { $('calInfo').innerHTML = '<span class="err">눈금 점 두 개와 구슬을 모두 표시해야 해요.</span>'; return; }
   if ($('calPane').classList.contains('full')) $('calFull').click();
-  S.line = { p1: cal.p1, p2: cal.p2, c1: +$('c1').value, c2: +$('c2').value, g: S.rf ? S.g : 0 };
+  // 직접 찍은 점이 세로이거나 거꾸로면, 결과 화면에서 자가 가로로 보이도록 돌림
+  { const s = Math.sign($('c2').value - $('c1').value), dx = (cal.p2.x - cal.p1.x) * s, dy = (cal.p2.y - cal.p1.y) * s, d = Math.abs(dy) > Math.abs(dx) ? (dy > 0 ? 270 : 90) : dx < 0 && $('ruler').value !== 'custom' ? 180 : 0; if (d) await turnWithMarks(d); }
+  S.line = { p1: cal.p1, p2: cal.p2, c1: +$('c1').value, c2: +$('c2').value, g: S.rf || S.keepG ? S.g : 0 };
   S.ball = { ...cal.ball, R: +$('ballR').value };
   go(3);
 });
@@ -1333,7 +1399,7 @@ async function runTrack() {
   const tot = ks.length * 2;
   const prog = (i, m) => { bar.style.width = (100 * i / tot) + '%'; msg.textContent = m; };
   try {
-    const ref = await grab(S.start);
+    if (S.refK == null) S.refK = S.start; const ref = await grab(S.refK);
     const rp = Core.pyr(Core.gray(ref.data, W, H), W, H);
     const pb = perpOf(S.ball), R = S.ball.R, g = lineGeom();
     const avoid = (x, y) => { const per = (x - S.line.p1.x) * g.nx + (y - S.line.p1.y) * g.ny; return Math.abs(per - pb) < 1.4 * R || Math.abs(per - pb) > 9 * R; };
@@ -1341,10 +1407,10 @@ async function runTrack() {
     const pats = Core.pickPatches(rp[0], 24, pr, avoid, { minD: W * 0.05 });
     if (pats.length < 3) throw new Error('자 주변에서 기준 무늬를 찾지 못했어요. 눈금 점을 다시 찍어 보세요.');
     const reg = Core.makeRegistrar(rp, pats, pr, S.q);
-    S.T = []; S.nIn = []; let prev = Core.ident();
+    S.T = []; S.nIn = []; S.tm = []; let prev = Core.ident();
     const sampleEvery = Math.max(1, Math.floor(ks.length / 15)), stabS = [];
     for (let i = 0; i < ks.length; i++) {
-      const k = ks[i], im = await grab(k);
+      const k = ks[i], im = await grab(k); { let h = 0; const q = im.data; for (let z = 0; z < q.length; z += 1604) h = (h * 31 + q[z]) | 0; S.tm[k] = h === S.lastH && i ? S.tm[ks[i - 1]] : seekMT; S.lastH = h; }
       const r = reg(Core.pyr(Core.gray(im.data, W, H), W, H), prev);
       S.T[k] = r.T; S.nIn[k] = r.n; prev = r.T;
       if (i % sampleEvery === 0) stabS.push(Core.warpRGBA(im.data, W, H, r.T));
@@ -1369,13 +1435,13 @@ async function runTrack() {
       }
       if (i % 3 === 0) { prog(ks.length + i, `구슬 찾는 중 ${i + 1}/${ks.length}`); await tick(); }
     }
-    prog(tot, `완료: ${S.det.filter(Boolean).length}/${ks.length} 프레임에서 구슬을 찾았어요.`);
+    const cut = trimStill(); flagOutliers();
+    prog(tot, `완료: ${S.det.filter(Boolean).length}/${ks.length} 프레임에서 구슬을 찾았어요.` + (cut ? ` ${cut}` : ''));
     $('trackRes').hidden = false;
     fixWH = ''; drawShake(); setupFix(); drawXt0();
     // 구슬 지름 추정
-    const ws = S.det.filter(d => d && !d.excl).map(d => (d.w + d.h) / 2).sort((a, b) => a - b);
-    if (ws.length) S.ballDcm = +(ws[ws.length >> 1] * cmPerPx()).toFixed(2);
-    if (!$('ballD').value && S.ballDcm) $('ballD').value = S.ballDcm;
+    S.ballDcm = +(2 * S.ball.R * cmPerPx()).toFixed(2);
+    if (!$('ballD').value || $('ballD').dataset.auto) { $('ballD').value = S.ballDcm; $('ballD').dataset.auto = '1'; }
     S.ready = true; dirtyAfterFix();
     if (S.det.filter(Boolean).length < ks.length * 0.7) msg.innerHTML += '<br><span class="err">못 찾은 프레임이 많아요.</span> 2단계에서 초록 원이 구슬에 맞는지 확인하고, 1단계의 분석 구간(손이 사라진 뒤부터)과 분석 화질을 바꿔 보세요.';
   } catch (err) { msg.innerHTML = `<span class="err">${esc(err.message)}</span>`; }
@@ -1389,8 +1455,19 @@ function cropOf(st, W, H, cx, cy, r) {
   }
   return { im: o, ox: cx - x0, oy: cy - y0 };
 }
-const tOf = k => (k - S.start) / S.fps;
+const tNom = k => (k - S.start) / S.fps, tMed = k => S.tm?.[k] ?? k / S.fps, tOf = k => tMed(k) - tMed(S.start);
 const valid = () => { const a = []; for (let k = S.start; k <= S.end; k++) { const d = S.det[k]; if (d && !d.excl) a.push(k); } return a; };
+// 구슬이 아직 멈춰 있거나(놓기 전) 이미 멈춘(끝에 닿은) 프레임은 등가속도 구간이 아니라 a를 작게 만듦 → 구간에서 뺌
+function trimStill() {
+  const ks = []; for (let k = S.start; k <= S.end; k++) if (S.det[k]) ks.push(k); if (ks.length < 15) return '';
+  const x = ks.map(k => S.det[k].cm), n = x.length, dir = Math.sign(medOf(x.slice(-5)) - medOf(x.slice(0, 5))) || 1, x0 = medOf(x.slice(0, 3)), x1 = medOf(x.slice(-3));
+  let a = 0; while (a < n - 12 && (x[a] - x0) * dir < 0.08) a++;
+  let b = n - 1; while (b > a + 12 && (x1 - x[b]) * dir < 0.08) b--;
+  const long = Math.max(5, Math.round(S.fps * 0.17)), m = [];
+  if (a >= long) { S.start = ks[a - 2]; m.push(`멈춰 있던 앞부분 ${S.start - ks[0]}프레임`); }
+  if (n - 1 - b >= Math.max(3, Math.round(S.fps * 0.1))) { const e = ks[b]; m.push(`멈춘 뒷부분 ${S.end - e}프레임`); S.end = e; }
+  if (!m.length) return ''; refShown = S.start; updRange(); return m.join('과 ') + '은 분석 구간에서 뺐어요.';
+}
 function flagOutliers() {
   for (let k = S.start; k <= S.end; k++) { const d = S.det[k]; if (d && d.auto) { d.excl = false; d.auto = false; } }
   for (let it = 0; it < 4; it++) {
@@ -1460,6 +1537,14 @@ async function showFix(k) {
     }
   } finally { fixBusy = false; }
 }
+// 눈에 띄는 구슬 표시: 검은 테를 두른 굵은 원 + 가운데 십자
+function ballMark(c, x, y, r, u, d) {
+  const col = d.excl ? '#ff2d20' : d.manual ? '#00b7ff' : '#ff00c8', w = 4 * u, rr = r + w / 2;
+  for (const [st, lw] of [['#000', w + 3 * u], [col, w]]) {
+    c.strokeStyle = st; c.lineWidth = lw; c.beginPath(); c.arc(x, y, rr, 0, 7); c.stroke();
+    const k = 7 * u; c.lineWidth = st === '#000' ? 5 * u : 2.6 * u; c.beginPath(); c.moveTo(x - k, y); c.lineTo(x + k, y); c.moveTo(x, y - k); c.lineTo(x, y + k); c.stroke();
+  }
+}
 function drawFix() {
   if (!fixImg) return;
   const r = S.roiF, k = fixImg.k, d = S.det[k], cv = $('cvFix');
@@ -1473,8 +1558,9 @@ function drawFix() {
   if (fixWH !== key) { cv.width = Math.round(winW * sc); cv.height = Math.round(r.h * sc); fixWH = key; fitBox($('fixBox'), cv, Math.min(innerHeight * FR[document.documentElement.dataset.img || 'm'], 360)); }
   const c = cv.getContext('2d'); c.imageSmoothingEnabled = true; c.drawImage(fixTmp, x0 - r.x, 0, winW, r.h, 0, 0, cv.width, cv.height);
   const X = x => (x - x0) * sc, Y = y => (y - r.y) * sc;
-  c.fillStyle = '#ffffffaa'; for (let j = S.start; j <= S.end; j++) { const q = S.det[j]; if (q && !q.excl && j !== k) { c.beginPath(); c.arc(X(q.x), Y(q.y), 2.5, 0, 7); c.fill(); } }
-  if (d) { c.strokeStyle = d.excl ? '#ff3b30' : d.manual ? '#6aa8ff' : '#3fcf8e'; c.fillStyle = c.strokeStyle; c.lineWidth = 3; c.beginPath(); c.arc(X(d.x), Y(d.y), S.ball.R * sc, 0, 7); c.stroke(); c.beginPath(); c.arc(X(d.x), Y(d.y), 3, 0, 7); c.fill(); }
+  const u = cv.width / (parseFloat(cv.style.width) || cv.width); // 캔버스 픽셀 / 화면 픽셀: 어느 화면에서든 같은 굵기
+  c.strokeStyle = '#000b'; c.lineWidth = 1.2 * u; c.fillStyle = '#ffe14d'; for (let j = S.start; j <= S.end; j++) { const q = S.det[j]; if (q && !q.excl && j !== k) { c.beginPath(); c.arc(X(q.x), Y(q.y), 2.6 * u, 0, 7); c.fill(); c.stroke(); } }
+  if (d) ballMark(c, X(d.x), Y(d.y), S.ball.R * sc, u, d);
   $('fixLabel').textContent = `${k}번 프레임 · t = ${tOf(k).toFixed(3)} s · ` + (d ? `x = ${d.cm.toFixed(2)} cm${d.manual ? ' (직접 고침)' : ''}${d.excl ? ' · 뺀 값' : ''}` : '구슬 못 찾음');
   $('fixExcl').checked = !!(d && d.excl); $('fixExcl').disabled = !d;
   $('fixUndo').hidden = !(d && d.manual && d.ax != null);
@@ -1539,7 +1625,7 @@ function samples(dn) {
   const ks = valid(); if (ks.length < 4) return null;
   const f = Core.polyfit(ks.map(tOf), ks.map(k => S.det[k].cm), 2);
   const pts = [];
-  for (let k = S.start; k <= S.end; k += dn) { const d = S.det[k], ok = d && !d.excl; pts.push({ k, t: tOf(k), x: ok ? d.cm : fx(f, tOf(k)), interp: !ok }); }
+  for (let k = S.start; k <= S.end; k += dn) { const d = S.det[k], ok = d && !d.excl, tn = tNom(k); pts.push({ k, t: tn, x: ok ? d.cm + fx(f, tn) - fx(f, tOf(k)) : fx(f, tn), interp: !ok }); } // 고른 시간 간격의 위치로 맞춤
   const dt = dn / S.fps, seg = [];
   for (let i = 0; i + 1 < pts.length; i++) seg.push({ i, dx: pts[i + 1].x - pts[i].x, tm: (pts[i].t + pts[i + 1].t) / 2, v: (pts[i + 1].x - pts[i].x) / dt });
   const acc = []; for (let i = 0; i + 1 < seg.length; i++) acc.push({ t: pts[i + 1].t, a: (seg[i + 1].v - seg[i].v) / dt, dd: seg[i + 1].dx - seg[i].dx });
@@ -1848,8 +1934,11 @@ $('cpCsv').addEventListener('click', async () => { const t = [...$('tbl').rows].
 $('go7').addEventListener('click', () => go(7));
 
 /* ---------- 기울기 ---------- */
-let tiltBuf = null, tiltA = null, tiltB = null, oriOn = false;
-function onOri(e) { if (e.beta == null) return; if (tiltBuf) tiltBuf.push(e.beta); $('tiltLive').textContent = `센서 기울기(앞뒤): ${e.beta.toFixed(2)}°`; }
+let tiltBuf = null, tiltA = null, tiltB = null, oriOn = false, oriLast = [];
+// 폰의 긴 방향이 수평면과 이루는 각(−90~90°). beta는 2°와 178°가 같은 기울기인데 폰이 살짝 돌면 서로 건너뛰므로 접어서 하나로 만듦
+const longTilt = b => Math.asin(Math.sin(b * Math.PI / 180)) * 180 / Math.PI;
+const medOf = a => { const q = [...a].sort((x, y) => x - y), n = q.length; return n % 2 ? q[n >> 1] : (q[n / 2 - 1] + q[n / 2]) / 2; };
+function onOri(e) { if (e.beta == null) return; const t = longTilt(e.beta); if (tiltBuf) tiltBuf.push(t); oriLast.push(t); if (oriLast.length > 25) oriLast.shift(); $('tiltNow').textContent = Math.abs(medOf(oriLast)).toFixed(1) + '°'; }
 function askSensor() {
   // iOS: 반드시 버튼 클릭 직후, await 전에 호출해야 권한 창이 뜸
   try {
@@ -1882,12 +1971,18 @@ async function measureTilt(which) {
   await new Promise(r => setTimeout(r, 2000));
   const b = tiltBuf; tiltBuf = null;
   if (!b.length) { noSensor('blocked'); return; }
-  const m = b.reduce((s, x) => s + x, 0) / b.length, sd = Math.sqrt(b.reduce((s, x) => s + (x - m) ** 2, 0) / b.length);
-  if (which === 'A') tiltA = { m, sd }; else tiltB = { m, sd };
-  let t = `① ${tiltA ? tiltA.m.toFixed(2) + '°' : '-'} · ② ${tiltB ? tiltB.m.toFixed(2) + '°' : '-'}`;
-  if (tiltA && tiltB) { const th = Math.abs(tiltA.m - tiltB.m) / 2, off = (tiltA.m + tiltB.m) / 2, u = Math.max(0.05, Math.hypot(tiltA.sd, tiltB.sd) / 2); $('theta').value = th.toFixed(2); $('dtheta').value = u.toFixed(2); t += ` → θ = ${th.toFixed(2)}° (센서 영점 오차 ${off.toFixed(2)}°가 지워졌어요)`; updCompare(); }
-  else t += which === 'A' ? ' · 이제 폰을 180° 돌려 ②를 재세요.' : ' · ①도 재 주세요.';
-  $('tiltLive').textContent = t;
+  const m = medOf(b), sd = 1.4826 * medOf(b.map(x => Math.abs(x - m)));
+  const bad = t => { $('tiltLive').innerHTML = `<span class="err">${t}</span>`; };
+  if (Math.abs(m) > 30) return bad(`폰이 자 위에 눕혀져 있지 않은 것 같아요(${Math.abs(m).toFixed(0)}°). 그림처럼 화면을 위로 해서 눕혀 주세요.`);
+  if (sd > 0.4) return bad('재는 동안 폰이 움직였어요. 손을 떼고 다시 재 주세요.');
+  if (which === 'A') { tiltA = { m, sd }; tiltB = null; } else tiltB = { m, sd };
+  const s2 = x => (x >= 0 ? '+' : '−') + Math.abs(x).toFixed(2) + '°';
+  if (tiltA && tiltB) {
+    const th = Math.abs(tiltA.m - tiltB.m) / 2, off = (tiltA.m + tiltB.m) / 2;
+    if (th < 0.3 && Math.abs(off) > 0.5) { tiltB = null; return bad('①과 방향이 같아요. 폰의 윗부분이 반대쪽을 향하게 180° 돌린 뒤 ②를 다시 재 주세요.'); }
+    $('theta').value = th.toFixed(2); $('dtheta').value = Math.max(0.05, Math.hypot(tiltA.sd, tiltB.sd) / 2).toFixed(2); updCompare();
+    $('tiltLive').innerHTML = `<b class="okc">기울기 θ = ${th.toFixed(2)}°로 정했어요.</b> ① ${s2(tiltA.m)} · ② ${s2(tiltB.m)} · 지워진 영점 오차 ${Math.abs(off).toFixed(2)}°`;
+  } else $('tiltLive').textContent = which === 'A' ? `① ${s2(m)} 쟀어요. 이제 폰을 같은 자리에서 180° 돌려 ②를 재세요.` : `② ${s2(m)} 쟀어요. ①도 재 주세요.`;
 }
 $('tiltA').addEventListener('click', () => tiltClick('A'));
 $('tiltB').addEventListener('click', () => tiltClick('B'));
@@ -1909,16 +2004,55 @@ function meas() {
   const ks = valid(), fq = Core.polyfit(ks.map(tOf), ks.map(k => S.det[k].cm), 2);
   return { a: 2 * fq.c[2], da: 2 * fq.se[2], fq, ks };
 }
+// 구르는 물체의 a = k g sinθ. 평면이면 5/7. 홈(폭 0.9 cm, 깊이 0.12 cm) 양쪽 모서리에 걸치면 회전 반지름 r이 줄어 k = 1/(1 + 2R²/5r²)
+function rollK() {
+  const r0 = +$('ballD').value / 2; if ($('track').value !== 'st' || !(r0 > 0.45)) return 5 / 7;
+  const r = Math.sqrt(r0 * r0 - 0.45 * 0.45); return r0 - r >= 0.12 ? 5 / 7 : 1 / (1 + 0.4 * r0 * r0 / (r * r));
+}
+const kTxt = k => Math.abs(k - 5 / 7) < 1e-6 ? '(5/7)' : k.toFixed(3);
+$('track').addEventListener('change', () => updCompare()); $('ballD').addEventListener('input', () => { $('ballD').dataset.auto = ''; });
+function diag(m, t) {
+  if (!t) { $('diag').innerHTML = '<p class="tip">기울기를 재면 오차가 어디서 왔을지 계산해 드려요.</p>'; return; }
+  const er = (m.a - t.roll) / t.roll * 100, L = [], deg = x => x * 180 / Math.PI, q = m.a / (t.k * G), eq = q > 0 && q < 1 ? deg(Math.asin(q)) : null;
+  L.push(`이론과의 차이는 <b>${er >= 0 ? '+' : ''}${er.toFixed(1)}%</b>예요. 기울기 불확도 ±${t.dth.toFixed(2)}°가 이론값을 ±${(100 * t.droll / t.roll).toFixed(0)}% 바꿔요.`);
+  if (eq != null) { const d = t.th - eq; L.push(`측정한 가속도에 딱 맞는 기울기는 <b>${eq.toFixed(2)}°</b>예요. 잰 값 ${t.th.toFixed(2)}°와 ${Math.abs(d).toFixed(2)}° 차이예요. ` + (Math.abs(d) <= 2 * t.dth ? '기울기를 잰 오차만으로 설명되는 크기예요.' : '기울기를 ①·② 두 방향으로 다시 재 보세요. 그래도 같으면 마찰 등 다른 원인이에요.')); }
+  if (er < -3) { const mu = (t.roll - m.a) / (t.k * G * Math.cos(t.th * Math.PI / 180)), big = Math.max(4, t.th * 2), e2 = 100 * mu / Math.tan(big * Math.PI / 180); L.push(`차이가 모두 구르는 저항 때문이라면, 받침을 높여 기울기를 ${big.toFixed(0)}°쯤으로 하면 차이가 약 ${Math.abs(er).toFixed(0)}%에서 <b>${e2.toFixed(0)}%</b>로 줄어요. 자의 홈과 구슬을 마른 천으로 닦는 것도 좋아요.`); }
+  if (er > 8) L.push('측정값이 이론보다 커요. 구슬을 밀면서 놓았는지보다는 기울기가 실제보다 작게 재어졌을 가능성이 커요. 기울기를 다시 재 보세요.');
+  const c = m.ks.slice(Math.floor(m.ks.length * .2)); if (c.length > 12) { const f = Core.polyfit(c.map(tOf), c.map(k => S.det[k].cm), 2), a2 = 2 * f.c[2], ch = (a2 - m.a) / m.a * 100; if (Math.abs(ch) > 10 && Math.abs(a2 - m.a) > 3 * 2 * f.se[2]) L.push(`앞부분 20%를 빼면 a가 ${a2.toFixed(1)} cm/s²(${ch >= 0 ? '+' : ''}${ch.toFixed(0)}%)로 달라져요. 손이 닿아 있거나 구슬이 고르게 구르지 않은 구간이 섞였을 수 있으니, 1단계에서 시작을 조금 늦춰 보세요.`); }
+  if (valid().length < 20) L.push('프레임이 적어요. 60 fps로 찍거나 구간을 길게 잡으면 a의 흩어짐이 줄어요.');
+  $('diag').innerHTML = '<ul style="margin:4px 0;padding-left:1.2em">' + L.map(x => `<li style="margin:4px 0">${x}</li>`).join('') + '</ul>';
+}
+/* 여러 번 재기: a = K sinθ − f */
+let trials = []; try { trials = JSON.parse(localStorage.getItem('incline-trials') || '[]').filter(t => t.a > 0 && t.th > 0); } catch { }
+const trSave = () => { try { localStorage.setItem('incline-trials', JSON.stringify(trials)); } catch { } drawTrials(); };
+function trialFit() {
+  if (trials.length < 2) return null; const X = trials.map(t => Math.sin(t.th * Math.PI / 180)), Y = trials.map(t => t.a), n = X.length, th = trials.map(t => t.th);
+  if (Math.max(...th) - Math.min(...th) < 0.7) return null; const mx = X.reduce((a, b) => a + b) / n, my = Y.reduce((a, b) => a + b) / n, K = X.reduce((s, x, i) => s + (x - mx) * (Y[i] - my), 0) / X.reduce((s, x) => s + (x - mx) ** 2, 0);
+  return { K, f: K * mx - my, k: rollK() };
+}
+function drawTrials() {
+  $('trList').innerHTML = trials.map((t, i) => `<span class="pill" style="margin:2px 4px 2px 0">θ ${t.th.toFixed(2)}° · a ${t.a.toFixed(1)} <button data-i="${i}" aria-label="${i + 1}번 결과 지우기" style="min-height:28px;padding:0 6px;border:0;background:none">✕</button></span>`).join('');
+  const cv = $('gTr'); cv.hidden = !trials.length; if (!trials.length) { $('trFit').textContent = ''; return; }
+  const F = trialFit(), k = rollK(); if (cv.clientWidth) fitCanvas(cv); const c = cv.getContext('2d'), w = cv.width, h = cv.height; c.clearRect(0, 0, w, h);
+  const sx = Math.max(...trials.map(t => Math.sin(t.th * Math.PI / 180))) * 1.15, ay = Math.max(k * G * sx, ...trials.map(t => t.a)); axes(c, w, h, 0, sx, 0, ay, 'sin θ', 'a (cm/s²)'); const P = plotMap(w, h, 0, sx, 0, ay);
+  const ln = (x0, y0, x1, y1, col, da) => { c.strokeStyle = col; c.lineWidth = 2; c.setLineDash(da); c.beginPath(); c.moveTo(...P(x0, y0)); c.lineTo(...P(x1, y1)); c.stroke(); c.setLineDash([]); };
+  ln(0, 0, sx, k * G * sx, '#1f6fd1', [6, 4]); if (F) { const z = Math.max(0, F.f / F.K); ln(z, F.K * z - F.f, sx, F.K * sx - F.f, '#ff5a2e', []); }
+  c.fillStyle = '#ff5a2e'; for (const t of trials) { const [x, y] = P(Math.sin(t.th * Math.PI / 180), t.a); c.beginPath(); c.arc(x, y, 5, 0, 7); c.fill(); }
+  $('trFit').innerHTML = F ? `직선의 기울기 <b>${(F.K / 100).toFixed(2)} m/s²</b> · 이론 ${kTxt(k)}g = ${(k * G / 100).toFixed(2)} m/s² · 차이 <b>${((F.K / (k * G) - 1) * 100).toFixed(1)}%</b>. ` + (F.f > 0 ? `모든 점이 약 ${F.f.toFixed(1)} cm/s²씩 낮은 것이 저항이나 기울기 영점의 몫이에요.` : '저항의 몫은 보이지 않아요.') : '기울기가 0.7° 이상 다른 결과를 하나 더 모으면 직선을 그려 줘요. (파란 점선: 이론)';
+}
+$('trAdd').addEventListener('click', () => { const r = S.result; if (!r || r.th == null) { toast('먼저 기울기를 재 주세요.'); return; } trials.push({ a: +r.a.toFixed(2), th: +r.th.toFixed(3) }); if (trials.length > 12) trials.shift(); trSave(); toast('이번 결과를 모았어요. 받침 높이를 바꿔 다시 재 보세요.'); });
+$('trClr').addEventListener('click', () => { trials = []; trSave(); });
+$('trList').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { trials.splice(+b.dataset.i, 1); trSave(); } });
 function theory() {
   const th = +$('theta').value, dth = +$('dtheta').value || 0; if (!(th > 0)) return null;
-  const s = Math.sin(th * Math.PI / 180), cs = Math.cos(th * Math.PI / 180), d = dth * Math.PI / 180;
-  return { th, dth, s, slide: G * s, roll: 5 / 7 * G * s, dslide: G * cs * d, droll: 5 / 7 * G * cs * d };
+  const k = rollK(), s = Math.sin(th * Math.PI / 180), cs = Math.cos(th * Math.PI / 180), d = dth * Math.PI / 180;
+  return { th, dth, s, slide: G * s, k, roll: k * G * s, dslide: G * cs * d, droll: k * G * cs * d };
 }
 function updCompare() {
   if (!S.ready) return;
   const m = meas(), t = theory();
   const rows = [['측정 (x-t 맞춤)', m.a, m.da, '#ff5a2e']];
-  if (t) { rows.push(['미끄러짐 g sinθ', t.slide, t.dslide, '#8a8f98'], ['구름 (5/7) g sinθ', t.roll, t.droll, '#1f6fd1']); }
+  if (t) { rows.push(['미끄러짐 g sinθ', t.slide, t.dslide, '#8a8f98'], [`구름 ${kTxt(t.k)} g sinθ`, t.roll, t.droll, '#1f6fd1']); }
   const mx = Math.max(...rows.map(r => r[1] + r[2])) * 1.05;
   $('cmpBars').innerHTML = rows.map(r => `<div class="cbar"><span>${r[0]}</span><div style="position:relative"><div class="b" style="width:${100 * r[1] / mx}%;background:${r[3]}"></div><div style="position:absolute;top:8px;height:2px;background:currentColor;left:${100 * (r[1] - r[2]) / mx}%;width:${200 * r[2] / mx}%"></div></div><span>${r[1].toFixed(1)} ± ${r[2].toFixed(1)}</span></div>`).join('') + '<p class="tip">단위 cm/s² (100 cm/s² = 1 m/s²)</p>';
   let kv = '';
@@ -1933,7 +2067,7 @@ function updCompare() {
   } else kv = '<b>기울기</b><span>θ를 재거나 넣으면 이론값과 비교해요.</span>';
   $('cmpKv').innerHTML = kv;
   S.result = { a: m.a, da: m.da, ...(t ? { th: t.th, dth: t.dth, roll: t.roll, err: (m.a - t.roll) / t.roll * 100 } : {}) };
-  drawMySum();
+  drawMySum(); diag(m, t); drawTrials();
 }
 function drawRes() {
   const m = meas(), cv = $('gRes'); fitCanvas(cv); const c = cv.getContext('2d'), w = cv.width, h = cv.height; c.clearRect(0, 0, w, h);
@@ -2006,19 +2140,21 @@ async function sendBoard() {
   if (r.th != null) data.push(['기울기 θ', `${r.th.toFixed(2)} ± ${r.dth.toFixed(2)}°`], ['이론 가속도 (구름)', `${r.roll.toFixed(1)} cm/s²`], ['이론과 차이', `${r.err >= 0 ? '+' : ''}${r.err.toFixed(1)} %`]);
   if (D > 0) data.push(['구슬 지름', D + ' cm']);
   data.push(['영상', `${S.fps.toFixed(0)} fps · 사용한 프레임 ${valid().length}개`], ['스트로보 간격', S.dn + '프레임']);
+  { const F = trialFit(); if (trials.length > 1) data.push(['여러 번 잰 결과', trials.map(t => `${t.th.toFixed(2)}°→${t.a.toFixed(1)}`).join(', ').slice(0, 290)]); if (F) data.push(['a–sinθ 직선 기울기', `${(F.K / 100).toFixed(2)} m/s² (이론 ${(F.k * G / 100).toFixed(2)}, 차이 ${((F.K / (F.k * G) - 1) * 100).toFixed(1)}%)`]); }
   if (src.length) data.push(['오차 원인', src.join(', ')]);
   for (let i = 0; i < note.length; i += 300) data.push([i ? '관찰 (이어서)' : '관찰', note.slice(i, i + 300)]);   // 시트는 한 칸에 300자까지 받음
   const summary = `a = ${r.a.toFixed(1)} cm/s²` + (r.th != null ? ` · θ = ${r.th.toFixed(2)}° · 이론과 차이 ${r.err >= 0 ? '+' : ''}${r.err.toFixed(1)}%` : ' · 기울기 안 넣음');
+  const img = thumb(44000);
   $('submit').disabled = true; $('subMsg').textContent = '보내는 중…';
   try {
-    const j = await (await fetch(labURL(LAB.id), { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'submit', lab: LAB.code, team, app: APP_NAME, summary, data, img: thumb(44000) }) })).json();
-    if (j.ok) $('subMsg').innerHTML = `<span class="okc">'${esc(j.lab || LAB.code)}' 실험실로 보냈어요.</span>`;
+    const j = await (await fetch(labURL(LAB.id), { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'submit', lab: LAB.code, team, app: APP_NAME, summary, data, img }) })).json();
+    if (j.ok) $('subMsg').innerHTML = `<span class="okc">'${esc(j.lab || LAB.code)}' 실험실로 ${img ? '스트로보 사진과 함께 ' : ''}보냈어요.</span>`;
     else err({ closed: '선생님이 지금은 결과를 받지 않도록 닫아 두었어요.', no_lab: '실험실 코드를 찾지 못했어요. 코드를 다시 확인하세요.' }[j.error] || '보내지 못했어요. 잠시 뒤 다시 눌러 보세요.');
   } catch { err('선생님 시트에 연결하지 못했어요. 인터넷 연결을 확인하고, 이 화면을 닫지 말고 다시 눌러 보세요.'); }
   $('submit').disabled = false;
 }
 let db = null, me = null, posts = [];
-onEnter[8] = () => { drawMySum(); drawClass(); };
+onEnter[8] = () => { drawMySum(); drawClass(); showSendImg(); };
 function drawMySum() {
   const r = S.result;
   $('mySum').innerHTML = r ? `<b>가속도</b><span>${r.a.toFixed(1)} ± ${r.da.toFixed(1)} cm/s²</span><b>기울기</b><span>${r.th != null ? r.th.toFixed(2) + '°' : '아직 안 넣음'}</span><b>이론(구름)</b><span>${r.roll != null ? r.roll.toFixed(1) + ' cm/s²' : '-'}</span><b>차이</b><span>${r.err != null ? r.err.toFixed(1) + ' %' : '-'}</span>` : '<b>결과</b><span>먼저 분석을 마쳐 주세요.</span>';
@@ -2034,11 +2170,18 @@ function drawMySum() {
     db.collection('posts').onSnapshot(snap => { clearTimeout(to); posts = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (b.at || 0) - (a.at || 0)); renderPosts(); drawClass(); }, () => { clearTimeout(to); $('posts').innerHTML = '<p class="tip">게시판을 불러오지 못했어요.</p>'; });
   } catch { }
 })();
+// 스트로보 사진을 제출용 JPEG으로. 게시판이 받는 크기(max 글자) 안에서 가장 선명한 것을 고름
 function thumb(max = 60000) {
   const cv = $('cvStrobe'); if (!cv.width || cv.width < 10) return '';
-  const w = 520, h = Math.round(cv.height * w / cv.width), t = document.createElement('canvas'); t.width = w; t.height = h; t.getContext('2d').drawImage(cv, 0, 0, w, h);
-  let q = 0.6, u = t.toDataURL('image/jpeg', q); while (u.length > max && q > 0.25) { q -= 0.1; u = t.toDataURL('image/jpeg', q); }
-  return u.length > max ? '' : u;
+  for (const w0 of [1400, 1150, 950, 800, 650, 520, 400, 300]) {
+    const f = Math.min(1, w0 / Math.max(cv.width, cv.height)), t = document.createElement('canvas'); t.width = Math.round(cv.width * f); t.height = Math.round(cv.height * f); const c = t.getContext('2d'); c.imageSmoothingQuality = 'high'; c.drawImage(cv, 0, 0, t.width, t.height);
+    for (const q of [.8, .65, .5]) { const u = t.toDataURL('image/jpeg', q); if (u.length <= max && u.startsWith('data:image/jpeg')) return u; }
+  }
+  return '';
+}
+function showSendImg() {
+  if (!S.ready) { $('sendImgW').hidden = true; return; }
+  dnOptions(); drawStrobe(); const u = thumb(44000); $('sendImgW').hidden = !u; if (u) $('sendImg').src = u;
 }
 $('submit').addEventListener('click', async () => {
   if (BOARD) return sendBoard();
@@ -2076,12 +2219,12 @@ function drawClass() {
   const cv = $('gClass'); fitCanvas(cv); const c = cv.getContext('2d'), w = cv.width, h = cv.height; c.clearRect(0, 0, w, h);
   const pts = posts.filter(p => p.th > 0 && p.a > 0).map(p => ({ s: Math.sin(p.th * Math.PI / 180), a: +p.a, me: p.id === me }));
   if (S.result?.th > 0 && !pts.some(p => p.me)) pts.push({ s: Math.sin(S.result.th * Math.PI / 180), a: S.result.a, me: true });
-  const sx = Math.max(0.02, ...pts.map(p => p.s)) * 1.1, ay = Math.max(5 / 7 * G * sx, ...pts.map(p => p.a));
+  const K = rollK() * G, sx = Math.max(0.02, ...pts.map(p => p.s)) * 1.1, ay = Math.max(K * sx, ...pts.map(p => p.a));
   axes(c, w, h, 0, sx, 0, ay, 'sin θ', 'a (cm/s²)'); const P = plotMap(w, h, 0, sx, 0, ay);
-  c.strokeStyle = '#1f6fd1'; c.setLineDash([6, 4]); c.lineWidth = 2; c.beginPath(); c.moveTo(...P(0, 0)); c.lineTo(...P(sx, 5 / 7 * G * sx)); c.stroke(); c.setLineDash([]);
-  c.fillStyle = '#1f6fd1'; c.fillText('이론 (5/7)g sinθ', ...P(sx * 0.55, 5 / 7 * G * sx * 0.55 + ay * 0.06));
+  c.strokeStyle = '#1f6fd1'; c.setLineDash([6, 4]); c.lineWidth = 2; c.beginPath(); c.moveTo(...P(0, 0)); c.lineTo(...P(sx, K * sx)); c.stroke(); c.setLineDash([]);
+  c.fillStyle = '#1f6fd1'; c.fillText(`이론 ${kTxt(K / G)}g sinθ`, ...P(sx * 0.55, K * sx * 0.55 + ay * 0.06));
   pts.forEach(p => { const [x, y] = P(p.s, p.a); c.fillStyle = p.me ? '#ff5a2e' : '#8a8f98'; c.beginPath(); c.arc(x, y, p.me ? 6 : 4.5, 0, 7); c.fill(); });
-  if (pts.length >= 2) { const sl = pts.reduce((s, p) => s + p.s * p.a, 0) / pts.reduce((s, p) => s + p.s * p.s, 0); c.strokeStyle = '#ff5a2e'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(...P(0, 0)); c.lineTo(...P(sx, sl * sx)); c.stroke(); $('classInfo').textContent = `우리 반 점들의 원점 지나는 직선 기울기 ${(sl / 100).toFixed(2)} m/s² · 이론 (5/7)g = ${(5 / 7 * G / 100).toFixed(2)} m/s² · 미끄러짐 g = 9.81 m/s². 주황 큰 점이 내 결과예요.`; }
+  if (pts.length >= 2) { const sl = pts.reduce((s, p) => s + p.s * p.a, 0) / pts.reduce((s, p) => s + p.s * p.s, 0); c.strokeStyle = '#ff5a2e'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(...P(0, 0)); c.lineTo(...P(sx, sl * sx)); c.stroke(); $('classInfo').textContent = `우리 반 점들의 원점 지나는 직선 기울기 ${(sl / 100).toFixed(2)} m/s² · 이론 ${kTxt(K / G)}g = ${(K / 100).toFixed(2)} m/s² · 미끄러짐 g = 9.81 m/s². 주황 큰 점이 내 결과예요.`; }
 }
 
 let img0 = 'm'; try { img0 = localStorage.getItem('incline-img') || 'm'; } catch { }
