@@ -56,7 +56,7 @@ section.step.on{display:block}
 canvas.zoomable{cursor:zoom-in}
 .zv{position:relative;overflow:hidden;touch-action:none;background:var(--stage);border-radius:12px}
 .zv>canvas:first-child{position:absolute;transform-origin:0 0;max-width:none}
-.zbtn{display:flex;gap:6px}.zbtn button{min-width:44px;padding:0 10px;white-space:nowrap}
+[hidden]{display:none!important}.zbtn{display:flex;gap:6px}.zbtn button{min-width:44px;padding:0 10px;white-space:nowrap}
 #loupe{position:absolute;top:8px;width:120px;height:120px;border-radius:50%;border:2px solid #fff;box-shadow:0 2px 10px #0008;pointer-events:none;display:none;background:#000}
 #calPane.full{position:fixed;inset:0;z-index:40;background:var(--stage);padding:8px;display:flex;flex-direction:column;gap:6px;color:#eee}
 #calPane.full #calBox{border-radius:6px}
@@ -95,7 +95,15 @@ button.done{border-color:var(--ok)}
 .bar i{display:block;height:100%;width:0;background:var(--acc)}
 label.f{display:grid;gap:4px;font-size:14px;color:var(--mute)}
 label.f input,label.f select{color:var(--ink)}
-.next{display:flex;justify-content:flex-end;margin-top:6px}
+.next{display:flex;justify-content:flex-end;gap:8px;margin-top:6px}.next .back{margin-right:auto}
+#s2.hic canvas:not(#loupe){filter:brightness(.6) contrast(2.6)}
+@media(max-width:600px){#s2 .insets{grid-template-columns:repeat(2,minmax(0,1fr))}}
+fieldset.plain{border:0;padding:0;margin:0}
+#cam{position:fixed;inset:0;z-index:80;background:#000;color:#fff;display:flex;flex-direction:column}#cam[hidden]{display:none}
+#camBox{position:relative;flex:1;min-height:0}#camV{width:100%;height:100%;object-fit:contain;display:block}
+#camGuide{position:absolute;left:6%;right:6%;top:50%;height:22%;transform:translateY(-50%);border:2px dashed #ffb39c;border-radius:10px;pointer-events:none}
+#camBar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center;padding:10px 12px calc(10px + env(safe-area-inset-bottom))}
+#camBar .rec{background:#e0281b;border-color:#e0281b;color:#fff;font-weight:700}
 .err{color:var(--acc);font-weight:600}
 .okc{color:var(--ok);font-weight:600}
 </style>
@@ -215,7 +223,7 @@ label.f input,label.f select{color:var(--ink)}
 <ol class="howsteps">
 <li><b>빗면 만들기</b>자 한쪽 끝에 지우개(1~2 cm)를 받치고, 높은 쪽에 구슬을 올려요.</li>
 <li><b>기울기 재기</b>장치를 치우기 전에 폰을 자 위에 놓고 재요(7단계).</li>
-<li><b>위에서 촬영</b>폰을 가로로 들고 자 바로 위에서 내려다봐요. 자가 화면에 꽉 차게.</li>
+<li><b>위에서 촬영</b>폰을 가로로 들고 자 바로 위에서 내려다봐요. 자가 화면에 꽉 차게. 세로로 찍었으면 1단계에서 돌릴 수 있어요.</li>
 <li><b>구슬 굴리기</b>녹화 시작 → 구슬을 살짝 놓기 → 자 끝에 닿으면 멈춤.</li>
 <li><b>분석하기</b>영상을 올리고 앱이 찾은 눈금과 구슬이 맞는지 확인해요.</li>
 </ol>
@@ -224,7 +232,8 @@ label.f input,label.f select{color:var(--ink)}
 <div class="card">
 <h2>1. 영상 불러오기</h2>
 <div class="row">
-<label class="pri" style="display:inline-flex"><input type="file" id="fileCam" accept="video/*" capture="environment" hidden><span class="btnlike" role="button">촬영하기</span></label>
+<button class="pri" id="camBtn">고화질로 촬영하기</button>
+<label id="fileCamWrap" style="display:inline-flex" hidden><input type="file" id="fileCam" accept="video/*" capture="environment" hidden><span class="btnlike" role="button">폰 기본 카메라로 촬영</span></label>
 <label style="display:inline-flex"><input type="file" id="filePick" accept="video/*" hidden><span class="btnlike" role="button">영상 고르기</span></label>
 <button id="useSample">예제 영상으로 해 보기</button>
 </div>
@@ -232,6 +241,11 @@ label.f input,label.f select{color:var(--ink)}
 </div>
 <div class="card" id="rangeCard" hidden>
 <h2>분석할 구간 고르기</h2>
+<div class="row" style="margin-bottom:8px">
+<button id="rotL">⟲ 왼쪽으로 돌리기</button><button id="rotR">⟳ 오른쪽으로 돌리기</button>
+<label class="f">분석 화질<select id="quality"><option value="800">빠르게 (가로 800)</option><option value="1280" selected>선명하게 (가로 1280)</option><option value="1920">가장 선명하게 (가로 1920, 느림)</option></select></label>
+</div>
+<p class="tip" id="rotInfo" style="margin-top:0">자가 가로로 놓이고 자의 숫자가 바로 읽히게 돌려 주세요(0이 왼쪽).</p>
 <div class="stage"><canvas id="cvScrub" class="fit zoomable" width="800" height="450"></canvas></div>
 <input type="range" id="scrub" min="0" max="100" value="0" style="width:100%;margin-top:10px" aria-label="프레임 위치">
 <div class="rtrack" id="rtrack" aria-hidden="true"><div class="sel" id="rsel"></div><div class="cur" id="rcur"></div></div>
@@ -256,16 +270,17 @@ label.f input,label.f select{color:var(--ink)}
 <label class="f">사용한 자<select id="ruler"><option value="st40">STAEDTLER 40 cm 자</option><option value="custom">다른 자 (직접 입력)</option></select></label>
 <label class="f">점 ① 눈금(cm)<input type="number" id="c1" value="5" step="any" style="width:90px"></label>
 <label class="f">점 ② 눈금(cm)<input type="number" id="c2" value="35" step="any" style="width:90px"></label>
-<label class="f" id="rlenWrap" hidden>자 눈금 길이(cm)<input type="number" id="rlen" value="30" step="any" style="width:90px"></label>
+<label class="f">①~② 사이 길이<output id="rlen" class="pill" style="font-size:16px;padding:9px 14px;color:var(--ink)">30 cm</output></label>
 </div>
 <div class="row" style="margin-top:6px"><button id="autoCal">자동으로 다시 찾기</button><span class="tip" id="autoMsg" aria-live="polite"></span></div>
 <p class="tip" style="margin-bottom:4px">앱이 영상에서 구슬과 자 눈금을 찾아 표시했어요. <b>아래 확대 사진 세 개</b>를 보고 확인하세요. ①·②는 주황 세로선이 그 눈금 선과 겹치면, 구슬은 초록 원이 구슬 테두리에 맞으면 됩니다. 어긋나면 확대 사진을 손가락으로 끌어서 맞추세요.</p>
+<div class="row" style="margin-top:6px"><label class="f">확대 사진 배율<select id="insetZ"><option value="1">1배</option><option value="2">2배</option><option value="3">3배</option></select></label><label class="row" style="gap:6px"><input type="checkbox" id="hiCon" style="min-height:auto;width:22px;height:22px">눈금 진하게 보기</label></div>
 <div class="insets" id="insets">
-<div class="inset" data-k="p1"><canvas width="240" height="240"></canvas><span id="inL1">① 5 cm</span><i>끌어서 맞추기</i></div>
-<div class="inset" data-k="p2"><canvas width="240" height="240"></canvas><span id="inL2">② 35 cm</span><i>끌어서 맞추기</i></div>
-<div class="inset" data-k="ball"><canvas width="240" height="240"></canvas><span>구슬</span><i>끌어서 맞추기</i></div>
+<div class="inset" data-k="p1"><canvas width="480" height="480"></canvas><span id="inL1">① 5 cm</span><i>끌어서 맞추기</i></div>
+<div class="inset" data-k="p2"><canvas width="480" height="480"></canvas><span id="inL2">② 35 cm</span><i>끌어서 맞추기</i></div>
+<div class="inset" data-k="ball"><canvas width="480" height="480"></canvas><span>구슬</span><i>끌어서 맞추기</i></div>
 </div>
-<label class="f" id="ballRWrap" style="margin-top:8px">초록 원 크기 (구슬 크기에 맞추기)<input type="range" id="ballR" min="3" max="80" value="16"></label>
+<label class="f" id="ballRWrap" style="margin-top:8px">초록 원 크기 (구슬 크기에 맞추기)<input type="range" id="ballR" min="3" max="80" step="0.5" value="16"></label>
 <h3>전체 사진</h3>
 <div id="calPane">
 <div class="row" style="justify-content:space-between">
@@ -290,6 +305,18 @@ label.f input,label.f select{color:var(--ink)}
 <p class="tip">매 프레임에서 자의 무늬를 찾아 첫 프레임에 겹치도록 맞춘 뒤(흔들림 보정), 배경과 달라진 둥근 부분을 구슬로 찾습니다. 위치는 화면 좌표가 아니라 자 눈금(cm)으로 기록돼요.</p>
 <div class="row"><button class="pri" id="runTrack">자동 추적 시작</button><span class="tip" id="trackMsg"></span></div>
 <div class="bar" style="margin-top:10px"><i id="trackBar"></i></div>
+</div>
+<div class="card" id="playCard">
+<h3>영상 재생해 보기</h3>
+<div class="stage" style="touch-action:auto"><canvas id="cvPlay" class="fit" width="800" height="450"></canvas></div>
+<fieldset class="plain" id="playCtl">
+<input type="range" id="playPos" min="0" max="1" value="0" style="width:100%;margin-top:8px" aria-label="재생 위치">
+<div class="row"><button id="playBtn">▶ 재생</button>
+<label class="f">빠르기<select id="playRate"><option value="1">보통</option><option value="0.5">1/2배 느리게</option><option value="0.25">1/4배 느리게</option></select></label>
+<label class="row" style="gap:6px"><input type="checkbox" id="playSel" checked style="min-height:auto;width:22px;height:22px">분석 구간만</label>
+<label class="row" id="playMarkW" style="gap:6px" hidden><input type="checkbox" id="playMark" checked style="min-height:auto;width:22px;height:22px">추적 결과 겹쳐 보기</label>
+<span class="pill" id="playT"></span></div>
+</fieldset>
 </div>
 <div class="card" id="trackRes" hidden>
 <div class="grid2">
@@ -390,11 +417,11 @@ label.f input,label.f select{color:var(--ink)}
 <div class="row"><button id="tiltA">① 정방향 재기</button><button id="tiltB">② 180° 돌려 재기</button></div>
 <p id="tiltLive" class="tip" aria-live="polite"></p>
 <div id="manualTilt">
-<p class="tip">센서를 쓸 수 없으면 수평계 앱으로 같은 방법으로 두 번 재서 넣으세요. 두 값의 평균이 기울기예요. 0.1° 단위로 보이는 수평계 앱이 좋아요(아이폰 ‘측정’ 앱의 수평은 1° 단위).</p>
+<p class="tip">센서를 쓸 수 없으면 수평계 앱으로 같은 방법으로 두 번 재서 넣으세요. 두 값의 평균이 기울기예요. 0.1°나 0.01° 단위로 보이는 수평계 앱이 좋아요(아이폰 ‘측정’ 앱의 수평은 1° 단위).</p>
 <div class="row">
-<label class="f">수평계 ①(°)<input type="number" id="mA" step="0.1" style="width:100px"></label>
-<label class="f">수평계 ②(°)<input type="number" id="mB2" step="0.1" style="width:100px"></label>
-<label class="f">앱 눈금 단위(°)<select id="mRes"><option value="0.1">0.1</option><option value="1">1</option></select></label>
+<label class="f">수평계 ①(°)<input type="number" id="mA" step="0.01" style="width:100px"></label>
+<label class="f">수평계 ②(°)<input type="number" id="mB2" step="0.01" style="width:100px"></label>
+<label class="f">앱 눈금 단위(°)<select id="mRes"><option value="0.01">0.01</option><option value="0.1" selected>0.1</option><option value="1">1</option></select></label>
 </div>
 </div>
 <div class="row">
@@ -428,22 +455,28 @@ label.f input,label.f select{color:var(--ink)}
 <div class="grid2">
 <div>
 <h3>내 결과 제출</h3>
-<div class="row">
+<div id="boardBox" hidden>
+<p id="labInfo" style="margin:0 0 8px"></p>
+<div class="row" id="labRow"><label class="f" style="flex:1 1 200px"><span id="labLinkLab"></span><input id="labLink" style="width:100%" autocomplete="off"></label><button id="labOk" style="align-self:flex-end">연결</button></div>
+<button id="labChange" hidden>다른 실험실로 바꾸기</button>
+<div class="row" style="margin-top:10px"><label class="f">팀 이름<input id="team" style="width:200px" maxlength="40" autocomplete="off" placeholder="예: 3모둠"></label></div>
+</div>
+<div class="row" id="idRow">
 <label class="f">학번<input id="sid" style="width:120px" autocomplete="off"></label>
 <label class="f">이름<input id="sname" style="width:140px" autocomplete="off"></label>
 <label class="f">모둠<input id="sgroup" style="width:90px" autocomplete="off"></label>
 </div>
 <div id="mySum" class="kv" style="margin-top:10px"></div>
 <div class="row" style="margin-top:10px"><button class="pri" id="submit">게시판에 제출</button><span id="subMsg" class="tip"></span></div>
-<p class="tip">다시 제출하면 내 이전 결과가 바뀝니다.</p>
+<p class="tip" id="againTip">다시 제출하면 내 이전 결과가 바뀝니다.</p>
 </div>
 <div>
-<h3>우리 반 결과: 기울기와 가속도</h3>
+<h3 id="classTitle">우리 반 결과: 기울기와 가속도</h3>
 <canvas id="gClass" class="zoomable" width="600" height="320" style="width:100%"></canvas>
 <p class="tip" id="classInfo">sin θ가 클수록 a가 커지나요? 점들을 지나는 직선의 기울기를 이론값(5/7)g와 비교해 보세요.</p>
 </div>
 </div>
-<h3>제출된 실험</h3>
+<h3 id="postsTitle">제출된 실험</h3>
 <div id="posts" class="grid2"></div>
 <div id="postDetail"></div>
 </div>
@@ -451,6 +484,8 @@ label.f input,label.f select{color:var(--ink)}
 
 </main>
 <div id="lb" hidden role="dialog" aria-label="크게 보기"><div class="lbbar"><span style="font-size:14px">두 손가락으로 확대</span><div class="zbtn"><button id="lbIn" aria-label="확대">＋</button><button id="lbOut" aria-label="축소">－</button><button id="lbX" class="pri">닫기</button></div></div><div class="zv" id="lbBox"><canvas id="lbCv"></canvas></div></div>
+<div id="cam" hidden role="dialog" aria-label="고화질 촬영"><div id="camBox"><video id="camV" playsinline muted autoplay></video><div id="camGuide"></div></div>
+<div id="camBar"><span id="camInfo" style="font-size:14px">폰을 가로로 들고, 자를 점선 안에 맞추세요.</span><button id="camRec" class="rec" disabled>● 녹화 시작</button><button id="camX">닫기</button></div></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <video id="vid" playsinline muted preload="auto" style="position:absolute;left:0;top:0;width:2px;height:2px;opacity:.01;pointer-events:none"></video>
 
@@ -558,15 +593,16 @@ const Core = (() => {
   function invert(T) { const d = T.a * T.a + T.b * T.b, a = T.a / d, b = -T.b / d; return { a, b, tx: -(a * T.tx - b * T.ty), ty: -(b * T.tx + a * T.ty) }; }
 
   // Registration tracker: ref pyramid + patches. track(frame pyr, prevT) -> T mapping ref->frame
-  function makeRegistrar(refPyr, patches, r) {
+  function makeRegistrar(refPyr, patches, r, q = 1) { // q: 분석 가로 폭 / 800
+    q = Math.max(1, q);
     const T0 = patches.map(p => tmpl(refPyr[0], p.x, p.y, r));
     const T1 = patches.map(p => tmpl(refPyr[1], p.x / 2, p.y / 2, Math.max(5, r >> 1)));
     return function (fp, prev) {
       const dst = [], w = [];
       for (let i = 0; i < patches.length; i++) {
         const pr = apply(prev, patches[i]);
-        let c = search(fp[1], T1[i], pr.x / 2, pr.y / 2, 7);
-        if (c.score < 0.5) c = search(fp[1], T1[i], pr.x / 2, pr.y / 2, 20);
+        let c = search(fp[1], T1[i], pr.x / 2, pr.y / 2, Math.ceil(7 * q));
+        if (c.score < 0.5) c = search(fp[1], T1[i], pr.x / 2, pr.y / 2, Math.ceil(20 * q));
         const f = search(fp[0], T0[i], c.x * 2, c.y * 2, 3);
         dst.push({ x: f.x, y: f.y }); w.push(f.score > 0.6 ? 1 : 0);
       }
@@ -574,7 +610,7 @@ const Core = (() => {
       if (!T) return { T: prev, ok: false, n: 0 };
       for (let it = 0; it < 3; it++) {
         const res = patches.map((p, i) => { const q = apply(T, p); return Math.hypot(q.x - dst[i].x, q.y - dst[i].y); });
-        const good = res.map((e, i) => w[i] && e < 1.5 ? 1 : 0);
+        const good = res.map((e, i) => w[i] && e < 1.5 * q ? 1 : 0);
         if (good.reduce((s, v) => s + v, 0) < 3) break;
         const T2n = fitSim(patches, dst, good); if (T2n) T = T2n;
         w.splice(0, w.length, ...good);
@@ -645,7 +681,7 @@ const Core = (() => {
       const asp = Math.min(b.w, b.h) / Math.max(b.w, b.h);
       let s = b.n * (0.2 + asp * asp);
       if (opt?.area) s /= 1 + (Math.log(b.n / opt.area)) ** 2 * 2;
-      if (pred) s /= 1 + (Math.hypot(b.x - pred.x, b.y - pred.y) / 40) ** 2;
+      if (pred) s /= 1 + (Math.hypot(b.x - pred.x, b.y - pred.y) / (40 * (opt?.q || 1))) ** 2;
       if (s > bs) { bs = s; best = b; }
     }
     return best;
@@ -772,7 +808,44 @@ const Core = (() => {
     const slope = (PR - PL) / (cR - cL), Pt = t => PL + slope * (t - tmin - cL);
     return { d: best.d, P: best.P, PL, PR, slope, Pt, q: best.q, tL, tR, posOf, at: t => ({ x: a.x + t * ux + best.d * nx, y: a.y + t * uy + best.d * ny }) };
   }
-  return { diffBlobs, ballTriple, rulerFit, gray, pyr, pickPatches, makeRegistrar, warpRGBA, median, findBall, toCm, fromCm, apply, invert, ident, polyfit };
+  // 고화질 사진에서 눈금 위치 다듬기: x(cm) = 처음 추정 + 양 끝 이동 + 가운데 휨(원근). cm 숫자·긴 눈금이 가장 잘 겹치는 값을 찾음
+  function rulerRefine(g, W, H, rf, u, mL, lenCm) {
+    const X0 = c => rf.posOf(mL + c), P = (X0(lenCm) - X0(0)) / lenCm, O = rf.at(0), nx = -u.y, ny = u.x;
+    const t0 = Math.floor(X0(0) - P), t1 = Math.ceil(X0(lenCm) + P), n = t1 - t0 + 1, cs = []; for (let c = 1; c < lenCm; c++) cs.push(c);
+    const base = cs.map(X0), box = (f, w) => { const a = new Float64Array(n + 1), o = new Float32Array(n); for (let i = 0; i < n; i++) a[i + 1] = a[i] + f[i]; for (let i = 0; i < n; i++) { const l = Math.max(0, i - w), r = Math.min(n - 1, i + w); o[i] = (a[r + 1] - a[l]) / (r - l + 1); } return o; };
+    const L = lenCm, sh = cs.map(c => [1 - c / L, c / L, 4 * c / L * (1 - c / L)]), buf = new Float32Array(cs.length), k0 = Math.floor(cs.length * .15), k1 = Math.ceil(cs.length * .85);
+    const score = (D, e1, e2, e3) => {
+      for (let i = 0; i < cs.length; i++) { const x = base[i] + (e1 * sh[i][0] + e2 * sh[i][1] + e3 * sh[i][2]) * P - t0, j = x | 0; buf[i] = j < 0 || j >= n - 1 ? 0 : D[j] + (D[j + 1] - D[j]) * (x - j); }
+      const b = buf.slice().sort(); let s = 0; for (let i = k0; i < k1; i++) s += b[i];
+      return s / (k1 - k0) * (1 - .12 * (e1 * e1 + e2 * e2) / .2 - .3 * e3 * e3);
+    };
+    let best = null; const st = Math.max(1, P / 14);
+    for (let d = -1.3 * P; d <= 1.3 * P; d += st) {
+      const f = new Float32Array(n); let bad = 0;
+      for (let i = 0; i < n; i++) { const v = bil(g, W, H, O.x + (t0 + i) * u.x + d * nx, O.y + (t0 + i) * u.y + d * ny); if (isNaN(v)) { bad++; f[i] = i ? f[i - 1] : 0; } else f[i] = v; }
+      if (bad > n * .1) continue;
+      const m = box(f, Math.round(P * .55)), dk = f.map((v, i) => Math.min(40, Math.max(0, m[i] - v))), D = box(box(dk, Math.max(1, Math.round(P * .1))), Math.max(1, Math.round(P * .06)));
+      let mean = 0; for (const v of D) mean += v; mean /= n; if (mean < .4) continue;
+      for (let a = -.45; a <= .46; a += .09) for (let b = -.45; b <= .46; b += .09) for (let c = -.3; c <= .31; c += .1) { const q = score(D, a, b, c) / (mean + 1); if (!best || q > best.q) best = { q, D, mean, e: [a, b, c], d }; }
+    }
+    if (!best) return null;
+    for (const h of [.045, .02, .01, .005]) for (let it = 0, go = true; go && it < 20; it++) { go = false; for (let i = 0; i < 3; i++) for (const s of [-h, h]) { const e = best.e.slice(); e[i] += s; if (Math.abs(e[i]) > .5) continue; const q = score(best.D, ...e) / (best.mean + 1); if (q > best.q + 1e-6) { best.q = q; best.e = e; go = true; } } }
+    // 매끈한 2차식 x(cm)으로 정리
+    const [e1, e2, e3] = best.e, pf = polyfit(cs, cs.map((c, i) => base[i] + (e1 * sh[i][0] + e2 * sh[i][1] + e3 * sh[i][2]) * P), 2).c;
+    const X = c => pf[0] + pf[1] * c + pf[2] * c * c, dX = c => pf[1] + 2 * pf[2] * c, Pm = dX(L / 2);
+    return { q: best.q, e: best.e, X, dX, slope: 2 * pf[2] / Pm, PL: dX(0), PR: dX(L), P: Pm, at: t => { const p = rf.at(t); return { x: p.x + best.d * nx, y: p.y + best.d * ny }; } };
+  }
+  // 구슬 테두리(밝기가 원을 따라 급히 변하는 곳)에 원 맞추기. px: RGBA, 그림자에 끌려가지 않게 함
+  function circleFit(px, W, H, x, y, rs, rad, q = 1) {
+    const N = 40, cs = [], sn = [], w = 1.6 * q; for (let i = 0; i < N; i++) { cs.push(Math.cos(2 * Math.PI * i / N)); sn.push(Math.sin(2 * Math.PI * i / N)); }
+    const lum = (X, Y) => { if (X < 0 || Y < 0 || X > W - 2 || Y > H - 2) return 0; const a = X | 0, b = Y | 0, fx = X - a, fy = Y - b, i = (b * W + a) * 4, j = i + W * 4, l = k => .3 * px[k] + .59 * px[k + 1] + .11 * px[k + 2]; return (l(i) * (1 - fx) + l(i + 4) * fx) * (1 - fy) + (l(j) * (1 - fx) + l(j + 4) * fx) * fy; };
+    const sc = (X, Y, r) => { let s = 0; for (let i = 0; i < N; i++) s += Math.max(-20, Math.min(70, lum(X + (r + w) * cs[i], Y + (r + w) * sn[i]) - lum(X + (r - w) * cs[i], Y + (r - w) * sn[i]))); return s / N; };
+    let b = { s: -1e9 };
+    for (const r of rs) for (let dy = -rad; dy <= rad; dy += q) for (let dx = -rad; dx <= rad; dx += q) { if (dx * dx + dy * dy > rad * rad) continue; const s = sc(x + dx, y + dy, r); if (s > b.s) b = { s, x: x + dx, y: y + dy, r }; }
+    for (const h of [.5 * q, .25 * q, .1 * q]) for (let it = 0, go = true; go && it < 12; it++) { go = false; for (const [ax, ay, ar] of [[h, 0, 0], [-h, 0, 0], [0, h, 0], [0, -h, 0], ...(rs.length > 1 ? [[0, 0, h], [0, 0, -h]] : [])]) { const s = sc(b.x + ax, b.y + ay, b.r + ar); if (s > b.s) { b = { s, x: b.x + ax, y: b.y + ay, r: b.r + ar }; go = true; } } }
+    return b;
+  }
+  return { circleFit, rulerRefine, diffBlobs, ballTriple, rulerFit, gray, pyr, pickPatches, makeRegistrar, warpRGBA, median, findBall, toCm, fromCm, apply, invert, ident, polyfit };
 })();
 if (typeof module !== 'undefined') module.exports = Core;
 
@@ -790,11 +863,19 @@ const steps = ['영상', '눈금 맞추기', '추적', '스트로보', '테이�
 const nav = $('nav');
 nav.innerHTML = steps.map((s, i) => `<button data-s="${i + 1}"><span class="n">${i + 1}</span>${s}</button>`).join('');
 function go(n) {
+  stopPlay(); if ($('calPane').classList.contains('full')) $('calFull').click();
   document.querySelectorAll('section.step').forEach(s => s.classList.toggle('on', s.id === 's' + n));
   nav.querySelectorAll('button').forEach(b => b.setAttribute('aria-current', b.dataset.s == n));
   nav.querySelector(`[data-s="${n}"]`).scrollIntoView({ inline: 'nearest', block: 'nearest' });
   window.scrollTo({ top: 0 });
   onEnter[n]?.();
+}
+// 뒤로 버튼
+for (let n = 2; n <= 8; n++) {
+  const mk = () => { const b = document.createElement('button'); b.className = 'back'; b.textContent = '← 뒤로'; b.addEventListener('click', () => go(n - 1)); return b; };
+  const sec = $('s' + n); let nx = sec.querySelector('.next');
+  if (!nx) { nx = document.createElement('div'); nx.className = 'next'; sec.querySelector('.card').append(nx); }
+  nx.prepend(mk()); if (n === 3) $('runTrack').before(mk());
 }
 nav.addEventListener('click', e => { const b = e.target.closest('button'); if (b) go(+b.dataset.s); });
 const onEnter = {};
@@ -882,6 +963,7 @@ addEventListener('resize', () => { clearTimeout(refit.t); refit.t = setTimeout(r
 const v = $('vid');
 const fc = document.createElement('canvas'), fctx = fc.getContext('2d', { willReadFrequently: true });
 function setVideo(url) {
+  stopPlay(); S.rot = null; 
   S.ready = false; S.T = []; S.det = []; S.bg = null; S.line = null; S.ball = null;
   $('trackRes').hidden = true;
   v.src = url; v.load();
@@ -896,21 +978,100 @@ $('useSample').addEventListener('click', async () => {
 v.addEventListener('error', () => { $('vidInfo').innerHTML = '<span class="err">이 영상을 열 수 없어요.</span> 아이폰 HEVC 영상은 일부 기기에서 열리지 않아요. 카메라 포맷을 ‘높은 호환성’으로 바꾸고 다시 찍어 주세요.'; });
 v.addEventListener('loadedmetadata', async () => {
   if (!v.videoWidth) { v.dispatchEvent(new Event('error')); return; }
-  const vw = v.videoWidth, vh = v.videoHeight, sc = Math.min(1, 800 / vw, Math.sqrt(480000 / (vw * vh)));
-  S.W = Math.round(vw * sc) & ~1; S.H = Math.round(vh * sc) & ~1;
-  fc.width = S.W; fc.height = S.H;
-  $('cvScrub').width = S.W; $('cvScrub').height = S.H;
-  const hs = Math.min(1, 1920 / Math.max(vw, vh)); hiC.width = Math.round(vw * hs); hiC.height = Math.round(vh * hs); S.K = hiC.width / S.W;
-  cal.p1 = cal.p2 = cal.ball = null; refShown = -1;
+  if (!isFinite(v.duration)) await new Promise(r => { const f = () => { if (isFinite(v.duration)) { v.removeEventListener('durationchange', f); r(); } }; v.addEventListener('durationchange', f); v.currentTime = 1e7; setTimeout(r, 4000); }); // 앱에서 녹화한 영상은 길이가 비어 있을 수 있음
+  const tall = v.videoHeight > v.videoWidth; S.rot = tall ? 90 : 0;
+  layoutVideo();
   const fps = await estimateFps();
   S.fps = fps; $('fps').value = fps;
-  S.N = Math.max(2, Math.floor(v.duration * fps + 1e-6));
+  S.N = Math.max(2, Math.floor((isFinite(v.duration) ? v.duration : 0) * fps + 1e-6));
   S.start = 0; S.end = S.N - 1;
   $('scrub').max = S.N - 1; $('scrub').value = 0;
   $('vidInfo').textContent = `영상 길이 ${v.duration.toFixed(2)} s · ${fps} fps · ${S.N} 프레임 · 원본 ${v.videoWidth}×${v.videoHeight}`;
+  if (Math.max(v.videoWidth, v.videoHeight) < 1200) $('vidInfo').innerHTML += '<br><span class="err">화질이 낮은 영상이에요.</span> 눈금과 구슬을 찾기 어려울 수 있어요. 위의 ‘고화질로 촬영하기’를 쓰거나, 폰의 카메라 앱에서 1080p 이상으로 찍은 뒤 ‘영상 고르기’로 올려 주세요.';
+  $('rotInfo').textContent = (tall ? '세로로 찍은 영상이라 가로로 돌렸어요. ' : '') + '자가 가로로 놓이고 자의 숫자가 바로 읽히게(0이 왼쪽) 맞춰 주세요.';
   $('rangeCard').hidden = false; $('how').open = false;
   updRange(); showScrub(0);
 });
+// 영상 방향(S.rot)과 분석 화질에 맞춰 화면 크기를 정함. 좌표가 바뀌므로 보정·추적은 처음부터
+function layoutVideo() {
+  const side = S.rot % 180 !== 0, vw = side ? v.videoHeight : v.videoWidth, vh = side ? v.videoWidth : v.videoHeight, M = +$('quality').value;
+  const sc = Math.min(1, M / vw, Math.sqrt(M * M * 0.75 / (vw * vh)));
+  S.W = Math.round(vw * sc) & ~1; S.H = Math.round(vh * sc) & ~1; S.q = Math.max(1, S.W / 800);
+  fc.width = S.W; fc.height = S.H; $('cvScrub').width = S.W; $('cvScrub').height = S.H;
+  const hs = Math.min(1, 2560 / Math.max(vw, vh)); hiC.width = Math.round(vw * hs); hiC.height = Math.round(vh * hs); S.K = hiC.width / S.W;
+  const ps = Math.min(1, 1280 / Math.max(vw, vh)); $('cvPlay').width = Math.round(vw * ps); $('cvPlay').height = Math.round(vh * ps);
+  $('ballR').max = Math.max(80, Math.round(S.W / 10));
+  cal.p1 = cal.p2 = cal.ball = null; refShown = -1; S.rf = null;
+  S.ready = false; S.T = []; S.det = []; S.bg = null; S.line = null; S.ball = null; S.fixC = {}; fixImg = null; $('trackRes').hidden = true; $('trackMsg').textContent = ''; $('trackBar').style.width = '0';
+  dirtyAfterFix();
+}
+function drawSrc(c, w, h) {
+  c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.imageSmoothingQuality = 'high';
+  if (!S.rot) c.drawImage(v, 0, 0, w, h);
+  else { c.translate(w / 2, h / 2); c.rotate(S.rot * Math.PI / 180); if (S.rot === 180) c.drawImage(v, -w / 2, -h / 2, w, h); else c.drawImage(v, -h / 2, -w / 2, h, w); }
+  c.restore();
+}
+const turn = d => { if (!v.videoWidth || S.rot == null) return; S.rot = (S.rot + d + 360) % 360; layoutVideo(); showScrub(curK); };
+$('rotL').addEventListener('click', () => turn(-90)); $('rotR').addEventListener('click', () => turn(90));
+$('quality').addEventListener('change', () => turn(0));
+
+/* ---------- 앱 안에서 고화질 촬영 ---------- */
+let camS = null, camR = null, camT = 0;
+function camClose() { clearInterval(camT); if (camR && camR.state !== 'inactive') { camR.onstop = null; camR.stop(); } camR = null; camS?.getTracks().forEach(t => t.stop()); camS = null; $('camV').srcObject = null; $('cam').hidden = true; document.body.style.overflow = ''; }
+const camFail = m => { camClose(); $('fileCamWrap').hidden = false; $('vidInfo').innerHTML = `<span class="err">${m}</span> 폰의 카메라 앱에서 1080p로 찍은 뒤 ‘영상 고르기’로 올리는 것이 가장 좋아요.`; };
+$('camBtn').addEventListener('click', async () => {
+  if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) return camFail('이 화면에서는 앱 카메라를 쓸 수 없어요.');
+  stopPlay(); $('cam').hidden = false; document.body.style.overflow = 'hidden'; $('camRec').disabled = true; $('camRec').textContent = '● 녹화 시작'; $('camInfo').textContent = '카메라를 켜는 중…';
+  try {
+    const st = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 }, frameRate: { ideal: 30 } } });
+    if ($('cam').hidden) { st.getTracks().forEach(t => t.stop()); return; }
+    camS = st; const cv = $('camV'); cv.srcObject = st; await cv.play();
+    $('camInfo').textContent = `${cv.videoWidth}×${cv.videoHeight} · 폰을 가로로 들고, 자를 점선 안에 맞추세요.`; $('camRec').disabled = false;
+  } catch (e) { camFail(e.name === 'NotAllowedError' ? '카메라 권한이 꺼져 있어요.' : '카메라를 켜지 못했어요.'); }
+});
+$('camX').addEventListener('click', camClose);
+$('camRec').addEventListener('click', () => {
+  if (camR) { $('camRec').disabled = true; camR.stop(); return; }
+  const type = ['video/mp4;codecs=avc1.640028', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm'].find(t => MediaRecorder.isTypeSupported(t)), chunks = [];
+  try { camR = new MediaRecorder(camS, { ...(type ? { mimeType: type } : {}), videoBitsPerSecond: 16e6 }); } catch { return camFail('이 폰에서는 앱 녹화를 할 수 없어요.'); }
+  camR.ondataavailable = e => { if (e.data.size) chunks.push(e.data); };
+  camR.onstop = () => { const b = new Blob(chunks, { type: camR?.mimeType || type || 'video/mp4' }); camClose(); if (b.size) setVideo(URL.createObjectURL(b)); };
+  camR.start(); const t0 = Date.now(), show = () => { const t = (Date.now() - t0) / 1000; $('camRec').textContent = `■ 멈추기 ${t.toFixed(1)}초`; if (t > 30 && camR?.state === 'recording') camR.stop(); }; show(); camT = setInterval(show, 100);
+});
+
+/* ---------- 영상 재생(3단계) ---------- */
+let playing = false, playP = Promise.resolve();
+function stopPlay() { if (!playing) return; playing = false; v.pause(); v.playbackRate = 1; $('playBtn').textContent = '▶ 재생'; }
+const playLim = () => $('playSel').checked ? [S.start, S.end] : [0, S.N - 1];
+function drawPlay(k) {
+  const cv = $('cvPlay'), c = cv.getContext('2d'); drawSrc(c, cv.width, cv.height);
+  $('playPos').value = k; $('playT').textContent = `${k}번 프레임 · ${(k / S.fps).toFixed(2)} s`;
+  $('playMarkW').hidden = !S.ready;
+  if (!S.ready || !$('playMark').checked || !S.T[k]) return;
+  const f = cv.width / S.W, at = j => { const p = Core.apply(S.T[k], S.det[j]); return [p.x * f, p.y * f]; };
+  c.fillStyle = '#ffb39c'; for (let j = S.start; j < k; j++) if (S.det[j] && !S.det[j].excl) { const [x, y] = at(j); c.beginPath(); c.arc(x, y, 3 * f * S.q, 0, 7); c.fill(); }
+  const d = S.det[k]; if (!d) return; const [x, y] = at(k), r = S.ball.R * f;
+  c.strokeStyle = d.excl ? '#ff3b30' : '#3fcf8e'; c.lineWidth = 3 * f * S.q; c.beginPath(); c.arc(x, y, r * 1.15, 0, 7); c.stroke();
+  c.font = `bold ${18 * f * S.q}px sans-serif`; c.textAlign = 'center'; c.lineWidth = 4 * f * S.q; c.strokeStyle = '#000b'; c.fillStyle = '#fff'; const t = d.cm.toFixed(2) + ' cm'; c.strokeText(t, x, y + r + 24 * f * S.q); c.fillText(t, x, y + r + 24 * f * S.q); c.textAlign = 'left';
+}
+let ppBusy = false, ppWant = null;
+function showPlay(k) { ppWant = k; if (ppBusy) return playP; ppBusy = true; return playP = (async () => { while (ppWant !== null) { const kk = ppWant; ppWant = null; await seekTo(Math.min(v.duration - 1e-3, (kk + 0.5) / S.fps)); drawPlay(kk); } ppBusy = false; })(); }
+function setupPlay() { if (!v.videoWidth || S.rot == null || $('playCtl').disabled) return; const [a, b] = playLim(); $('playPos').min = a; $('playPos').max = b; showPlay(Math.max(a, Math.min(b, +$('playPos').value))); }
+$('playPos').addEventListener('input', e => { stopPlay(); showPlay(+e.target.value); });
+$('playSel').addEventListener('change', () => { stopPlay(); setupPlay(); });
+$('playMark').addEventListener('change', () => { if (!playing) setupPlay(); });
+$('playRate').addEventListener('change', () => { if (playing) v.playbackRate = +$('playRate').value; });
+async function togglePlay() {
+  if ($('playCtl').disabled || !v.videoWidth) return; if (playing) { stopPlay(); return; }
+  await playP; const [a, b] = playLim(); let k = +$('playPos').value; if (k >= b || k < a) await showPlay(k = a);
+  playing = true; $('playBtn').textContent = '❚❚ 멈춤'; v.playbackRate = +$('playRate').value;
+  const step = t => { if (!playing) return; const kk = Math.max(a, Math.min(b, t)); drawPlay(kk); if (t >= b || v.ended) { stopPlay(); return; } next(); };
+  const next = () => v.requestVideoFrameCallback ? v.requestVideoFrameCallback((_, md) => step(Math.round(md.mediaTime * S.fps))) : requestAnimationFrame(() => step(Math.floor(v.currentTime * S.fps + 1e-3)));
+  next(); v.play().catch(() => { stopPlay(); toast('재생하지 못했어요. 다시 눌러 주세요.'); });
+}
+v.addEventListener('ended', stopPlay);
+$('playBtn').addEventListener('click', togglePlay); $('cvPlay').addEventListener('click', togglePlay);
+
 function estimateFps() {
   return new Promise(res => {
     if (!v.requestVideoFrameCallback) return res(30);
@@ -941,8 +1102,9 @@ function seekTo(t) {
   });
 }
 async function grab(k) {
+  stopPlay();
   await seekTo(Math.min(v.duration - 1e-3, (k + 0.5) / S.fps));
-  fctx.drawImage(v, 0, 0, S.W, S.H);
+  drawSrc(fctx, S.W, S.H);
   return fctx.getImageData(0, 0, S.W, S.H);
 }
 let scrubBusy = false, scrubWant = null;
@@ -1003,7 +1165,7 @@ onEnter[2] = async () => {
   if (refShown !== S.start) {
     $('calInfo').textContent = '사진을 고화질로 불러오는 중…';
     await seekTo(Math.min(v.duration - 1e-3, (S.start + 0.5) / S.fps));
-    hiX.drawImage(v, 0, 0, hiC.width, hiC.height);
+    drawSrc(hiX, hiC.width, hiC.height);
     cvCal.width = hiC.width; cvCal.height = hiC.height; refShown = S.start;
     if (!+$('ballR').value || !cal.ball) $('ballR').value = Math.round(S.W / 48);
     cal.p1 = cal.p2 = cal.ball = null; S.rf = null; S.g = 0;
@@ -1013,7 +1175,7 @@ onEnter[2] = async () => {
   fitCal();
 };
 const RULERS = { st40: { len: 40, mL: 0.8, total: 41.6, c1: 5, c2: 35 } };
-function rulerSpec() { const r = RULERS[$('ruler').value]; return r || { len: +$('rlen').value || 30, mL: 0.5, total: null }; }
+function rulerSpec() { const r = RULERS[$('ruler').value]; if (r) return { ...r, lens: [r.len] }; const top = Math.max(+$('c1').value, +$('c2').value); return { lens: [15, 20, 30, 40, 50, 60, 100].filter(l => l >= top).slice(0, 3), mL: 0.5, total: null }; }
 function placeFromFit() {
   const rf = S.rf; if (!rf) return false; const sp = rulerSpec();
   const t1 = rf.posOf(sp.mL + +$('c1').value), t2 = rf.posOf(sp.mL + +$('c2').value);
@@ -1022,11 +1184,14 @@ function placeFromFit() {
 async function autoCal() {
   const am = $('autoMsg'), btn = $('autoCal'); btn.disabled = true; am.textContent = '영상에서 구슬과 자 눈금을 찾는 중…';
   try {
-    const W = S.W, H = S.H, n = S.end - S.start;
+    // 찾기는 가로 800 정도로 줄여서 하고(빠르고 잡티에 강함), 찾은 좌표를 분석 화질로 되돌림
+    const F = Math.max(1, S.W / 800), W = Math.round(S.W / F), H = Math.round(S.H / F), n = S.end - S.start;
+    const lo = document.createElement('canvas'); lo.width = W; lo.height = H; const lx = lo.getContext('2d', { willReadFrequently: true }); lx.imageSmoothingQuality = 'high';
+    const grabLo = async k => { await grab(k); lx.drawImage(fc, 0, 0, W, H); return lx.getImageData(0, 0, W, H); };
     if (n < 6) throw new Error('분석 구간이 너무 짧아요.');
-    const iS = (await grab(S.start)).data.slice(), gS = Core.gray(iS, W, H), rp = Core.pyr(gS, W, H), pr = Math.max(8, Math.round(W / 80));
+    const iS = (await grabLo(S.start)).data, gS = Core.gray(iS, W, H), rp = Core.pyr(gS, W, H), pr = Math.max(8, Math.round(W / 80));
     const reg = Core.makeRegistrar(rp, Core.pickPatches(rp[0], 24, pr, null, { minD: W * 0.06 }), pr);
-    const al = async k => { const d = (await grab(k)).data; return Core.warpRGBA(d, W, H, reg(Core.pyr(Core.gray(d, W, H), W, H), Core.ident()).T); };
+    const al = async k => { const d = (await grabLo(k)).data; return Core.warpRGBA(d, W, H, reg(Core.pyr(Core.gray(d, W, H), W, H), Core.ident()).T); };
     let tri = null;
     for (const [fm, fe] of [[0.5, 1], [0.4, 0.8], [0.3, 0.6], [0.6, 0.95]]) {
       const m = await al(S.start + Math.round(n * fm)), e = await al(S.start + Math.round(n * fe));
@@ -1037,9 +1202,18 @@ async function autoCal() {
     const [a, mid, b] = tri, L = Math.hypot(b.x - a.x, b.y - a.y);
     let u = { x: (b.x - a.x) / L, y: (b.y - a.y) / L }; if (u.x < 0) u = { x: -u.x, y: -u.y };
     const R = Math.max(a.w, a.h) / 2;
-    cal.ball = { x: a.x, y: a.y }; $('ballR').value = Math.max(3, Math.round(R));
+    cal.ball = { x: a.x * F, y: a.y * F }; $('ballR').value = Math.max(3, R * F);
+    { const im = await grab(S.start), rs = []; for (let r = .6; r <= 1.12; r += .04) rs.push(r * R * F); const cf = Core.circleFit(im.data, S.W, S.H, a.x * F, a.y * F, rs, R * F * .5, S.q); S.edge = cf.s; if (cf.s > 18) { cal.ball = { x: cf.x, y: cf.y }; $('ballR').value = Math.max(3, cf.r); } }
     const sp = rulerSpec(); await tick();
-    const rf = Core.rulerFit(gS, W, H, a, u, R, (mid.x - a.x) * u.x + (mid.y - a.y) * u.y, sp.len, sp.total);
+    let rf = null, rl = 0;
+    for (const len of sp.lens) { const f = Core.rulerFit(gS, W, H, a, u, R, (mid.x - a.x) * u.x + (mid.y - a.y) * u.y, len, sp.total); if (f && (!rf || f.q > rf.q)) { rf = f; rl = len; } await tick(); }
+    if (rf && F > 1) { const r = rf; rf = { ...r, P: r.P * F, PL: r.PL * F, PR: r.PR * F, posOf: cm => r.posOf(cm) * F, Pt: t => r.Pt(t / F) * F, at: t => { const q = r.at(t / F); return { x: q.x * F, y: q.y * F }; } }; }
+    S.rlen = rl;
+    if (rf && rf.q >= 1.5) {
+      await grab(S.start); const gH = Core.gray(fctx.getImageData(0, 0, S.W, S.H).data, S.W, S.H);
+      let z = null, zm = sp.mL; for (const m of sp.total ? [sp.mL] : [0.25, 0.5, 0.75, 1]) { const y = Core.rulerRefine(gH, S.W, S.H, rf, u, m, rl); if (y && (!z || y.q > z.q)) { z = y; zm = m; } await tick(); }
+      if (z && z.q > 1.25) { const xm = z.X(rl / 2); rf = { ...rf, P: z.P, PL: z.PL, PR: z.PR, slope: z.slope, posOf: cm => z.X(cm - sp.mL), Pt: t => z.P + z.slope * (t - xm), at: z.at, rq: z.q, e: z.e }; }
+    }
     if (!rf || rf.q < 1.5) { S.rf = null; setMode(cal.p1 ? 'ball' : 'p1'); am.innerHTML = '구슬은 찾았지만 <span class="err">자 눈금은 자동으로 찾지 못했어요.</span> 전체 사진에서 ①, ② 눈금을 직접 찍어 주세요.'; return; }
     S.rf = rf; placeFromFit(); setMode('p1');
     const pl = 1 / rf.PL, pr2 = 1 / rf.PR, diff = Math.abs(rf.PR - rf.PL) / rf.P * 100;
@@ -1052,11 +1226,11 @@ function rulerLabels() {
   const a = $('c1').value, b = $('c2').value;
   $('mP1').textContent = `① ${a} cm${cal.p1 ? ' ✓' : ''}`; $('mP2').textContent = `② ${b} cm${cal.p2 ? ' ✓' : ''}`; $('mB').textContent = `구슬${cal.ball ? ' ✓' : ''}`;
   $('inL1').textContent = `① ${a} cm`; $('inL2').textContent = `② ${b} cm`;
-  $('rlenWrap').hidden = $('ruler').value !== 'custom';
+  const len = Math.abs(b - a); $('rlen').textContent = a !== '' && b !== '' && isFinite(len) ? `${+len.toFixed(2)} cm` : '-';
 }
 $('ruler').addEventListener('change', () => { const r = RULERS[$('ruler').value]; if (r) { $('c1').value = r.c1; $('c2').value = r.c2; } rulerLabels(); if (S.rf) autoCal(); else drawCal(); });
-for (const id of ['c1', 'c2']) $(id).addEventListener('change', () => { if (S.rf) placeFromFit(); rulerLabels(); drawCal(); });
-$('rlen').addEventListener('change', () => { if ($('ruler').value === 'custom') autoCal(); });
+for (const id of ['c1', 'c2']) { $(id).addEventListener('input', rulerLabels); $(id).addEventListener('change', () => { rulerLabels(); if (S.rf && $('ruler').value === 'custom' && Math.max(+$('c1').value, +$('c2').value) > S.rlen) { autoCal(); return; } if (S.rf) placeFromFit(); drawCal(); }); }
+$('insetZ').addEventListener('change', drawInsets); $('hiCon').addEventListener('change', e => $('s2').classList.toggle('hic', e.target.checked));
 document.querySelectorAll('.mode').forEach(b => b.addEventListener('click', () => setMode(b.dataset.m)));
 function setMode(m) { calMode = m; document.querySelectorAll('.mode').forEach(b => b.setAttribute('aria-pressed', b.dataset.m === m)); drawCal(); }
 function evPt(cv, e) { const r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) * cv.width / r.width, y: (e.clientY - r.top) * cv.height / r.height }; }
@@ -1114,16 +1288,16 @@ function pxPerCmHi() { if (cal.p1 && cal.p2) { const d = Math.abs($('c2').value 
 function drawInsets() {
   if (refShown < 0) return;
   document.querySelectorAll('.inset').forEach(el => {
-    const k = el.dataset.k, cv = el.querySelector('canvas'), c = cv.getContext('2d'), p = cal[k], W2 = cv.width;
+    const k = el.dataset.k, cv = el.querySelector('canvas'), c = cv.getContext('2d'), p = cal[k], W2 = cv.width, z = W2 / 240;
     el.classList.toggle('on', calMode === k);
     c.fillStyle = '#111'; c.fillRect(0, 0, W2, W2);
-    if (!p) { c.fillStyle = '#aaa'; c.font = '20px sans-serif'; c.textAlign = 'center'; c.fillText('아직 없음', W2 / 2, W2 / 2); c.textAlign = 'left'; return; }
-    const K = S.K, R = +$('ballR').value * K, side = k === 'ball' ? Math.max(5 * R, 30) : 2.4 * pxPerCmHi();
+    if (!p) { c.fillStyle = '#aaa'; c.font = `${20 * z}px sans-serif`; c.textAlign = 'center'; c.fillText('아직 없음', W2 / 2, W2 / 2); c.textAlign = 'left'; return; }
+    const K = S.K, R = +$('ballR').value * K, side = (k === 'ball' ? Math.max(5 * R, 30) : 2.4 * pxPerCmHi() / +$('insetZ').value);
     el._side = side;
     c.imageSmoothingEnabled = true; c.drawImage(hiC, p.x * K - side / 2, p.y * K - side / 2, side, side, 0, 0, W2, W2);
-    const m = W2 / 2; c.lineWidth = 2;
-    if (k === 'ball') { c.strokeStyle = '#3fcf8e'; c.beginPath(); c.arc(m, m, R / side * W2, 0, 7); c.stroke(); c.beginPath(); c.moveTo(m - 6, m); c.lineTo(m + 6, m); c.moveTo(m, m - 6); c.lineTo(m, m + 6); c.stroke(); }
-    else { c.strokeStyle = '#ff5a2e'; c.beginPath(); c.moveTo(m, 0); c.lineTo(m, W2); c.stroke(); c.strokeStyle = '#ff5a2e88'; c.beginPath(); c.moveTo(m - 22, m); c.lineTo(m + 22, m); c.stroke(); }
+    const m = W2 / 2; c.lineWidth = 1.5 * z;
+    if (k === 'ball') { c.strokeStyle = '#3fcf8e'; c.beginPath(); c.arc(m, m, R / side * W2, 0, 7); c.stroke(); c.beginPath(); c.moveTo(m - 6 * z, m); c.lineTo(m + 6 * z, m); c.moveTo(m, m - 6 * z); c.lineTo(m, m + 6 * z); c.stroke(); }
+    else { c.strokeStyle = '#ff5a2e'; c.beginPath(); c.moveTo(m, 0); c.lineTo(m, W2); c.stroke(); c.strokeStyle = '#ff5a2e88'; c.beginPath(); c.moveTo(m - 22 * z, m); c.lineTo(m + 22 * z, m); c.stroke(); }
   });
 }
 document.querySelectorAll('.inset').forEach(el => {
@@ -1153,7 +1327,7 @@ const tick = () => new Promise(r => setTimeout(r, 0));
 $('runTrack').addEventListener('click', runTrack);
 async function runTrack() {
   if (!S.line) { go(2); return; }
-  const btn = $('runTrack'); btn.disabled = true;
+  const btn = $('runTrack'); btn.disabled = true; stopPlay(); $('playCtl').disabled = true; await playP;
   const bar = $('trackBar'), msg = $('trackMsg');
   const W = S.W, H = S.H, ks = []; for (let k = S.start; k <= S.end; k++) ks.push(k);
   const tot = ks.length * 2;
@@ -1162,12 +1336,11 @@ async function runTrack() {
     const ref = await grab(S.start);
     const rp = Core.pyr(Core.gray(ref.data, W, H), W, H);
     const pb = perpOf(S.ball), R = S.ball.R, g = lineGeom();
-    const lo = Math.min(0, pb) - 3 * R - 10, hi = Math.max(0, pb) + 3 * R + 10;
-    const avoid = (x, y) => { const per = (x - S.line.p1.x) * g.nx + (y - S.line.p1.y) * g.ny; return per < lo || per > hi || Math.abs(per - pb) < 1.4 * R; };
-    const pr = Math.max(8, Math.round(W / 80));
-    const pats = Core.pickPatches(rp[0], 16, pr, avoid, { minD: W * 0.05 });
+    const avoid = (x, y) => { const per = (x - S.line.p1.x) * g.nx + (y - S.line.p1.y) * g.ny; return Math.abs(per - pb) < 1.4 * R || Math.abs(per - pb) > 9 * R; };
+    const pr = Math.max(20, Math.round(W / 64)); // 기준 무늬 크기: 작은 영상에서도 미끄러지지 않게 넉넉히
+    const pats = Core.pickPatches(rp[0], 24, pr, avoid, { minD: W * 0.05 });
     if (pats.length < 3) throw new Error('자 주변에서 기준 무늬를 찾지 못했어요. 눈금 점을 다시 찍어 보세요.');
-    const reg = Core.makeRegistrar(rp, pats, pr);
+    const reg = Core.makeRegistrar(rp, pats, pr, S.q);
     S.T = []; S.nIn = []; let prev = Core.ident();
     const sampleEvery = Math.max(1, Math.floor(ks.length / 15)), stabS = [];
     for (let i = 0; i < ks.length; i++) {
@@ -1180,23 +1353,22 @@ async function runTrack() {
     prog(ks.length, '배경 만드는 중…'); await tick();
     S.bg = Core.median(stabS, W, H);
     S.det = []; S.crops = {};
-    const band = [pb - 1.45 * R, pb + 1.45 * R], area = Math.PI * R * R * 0.6, er = R > 12 ? 2 : 1;
-    let pred = S.ball, cs = Math.ceil(R * 1.5);
+    const band = [pb - 1.45 * R, pb + 1.45 * R], area = Math.PI * R * R * 0.6, er = R > 12 ? Math.round(2 * S.q) : 1;
+    let bias = { x: 0, y: 0 }; let pred = S.ball, cs = Math.ceil(R * 1.5);
     S.cropR = cs; S.roiF = fixRoi(); S.fixC = {};
     const fr = S.roiF, keep = fr.w * fr.h * 4 * ks.length < 150e6;
     for (let i = 0; i < ks.length; i++) {
       const k = ks[i], im = await grab(k);
       const st = Core.warpRGBA(im.data, W, H, S.T[k]);
       if (keep) { const o = new Uint8ClampedArray(fr.w * fr.h * 4); for (let y = 0; y < fr.h; y++) o.set(st.subarray(((fr.y + y) * W + fr.x) * 4, ((fr.y + y) * W + fr.x + fr.w) * 4), y * fr.w * 4); S.fixC[k] = o; }
-      const b = Core.findBall(st, S.bg, W, H, S.line, band, 60, pred, { area, erode: er });
+      const b = Core.findBall(st, S.bg, W, H, S.line, band, 60, pred, { area, erode: er, q: S.q });
       if (b) {
-        pred = b;
+        pred = { x: b.x, y: b.y }; const cf = Core.circleFit(st, W, H, b.x, b.y, [R], R * .85, S.q); if (cf.s > 15 && Math.hypot(cf.x - b.x, cf.y - b.y) < R * .82) { bias = { x: cf.x - b.x, y: cf.y - b.y }; b.x = cf.x; b.y = cf.y; } else { b.x += bias.x; b.y += bias.y; } // 테두리가 흐리면 직전 프레임의 그림자 치우침만큼 보정
         S.det[k] = { x: b.x, y: b.y, cm: Core.toCm(S.line, b), n: b.n, w: b.w, h: b.h, ax: b.x, ay: b.y };
         S.crops[k] = cropOf(st, W, H, b.x, b.y, cs);
       }
       if (i % 3 === 0) { prog(ks.length + i, `구슬 찾는 중 ${i + 1}/${ks.length}`); await tick(); }
     }
-    flagOutliers();
     prog(tot, `완료: ${S.det.filter(Boolean).length}/${ks.length} 프레임에서 구슬을 찾았어요.`);
     $('trackRes').hidden = false;
     fixWH = ''; drawShake(); setupFix(); drawXt0();
@@ -1204,9 +1376,10 @@ async function runTrack() {
     const ws = S.det.filter(d => d && !d.excl).map(d => (d.w + d.h) / 2).sort((a, b) => a - b);
     if (ws.length) S.ballDcm = +(ws[ws.length >> 1] * cmPerPx()).toFixed(2);
     if (!$('ballD').value && S.ballDcm) $('ballD').value = S.ballDcm;
-    S.ready = true;
+    S.ready = true; dirtyAfterFix();
+    if (S.det.filter(Boolean).length < ks.length * 0.7) msg.innerHTML += '<br><span class="err">못 찾은 프레임이 많아요.</span> 2단계에서 초록 원이 구슬에 맞는지 확인하고, 1단계의 분석 구간(손이 사라진 뒤부터)과 분석 화질을 바꿔 보세요.';
   } catch (err) { msg.innerHTML = `<span class="err">${esc(err.message)}</span>`; }
-  btn.disabled = false;
+  btn.disabled = false; $('playCtl').disabled = false; setupPlay();
 }
 function cropOf(st, W, H, cx, cy, r) {
   const s = 2 * r + 1, o = new ImageData(s, s), x0 = Math.round(cx) - r, y0 = Math.round(cy) - r;
@@ -1341,7 +1514,7 @@ function drawXt0() {
   const [Xc] = P(tOf(fixK), y0); c.strokeStyle = '#ff5a2e'; c.lineWidth = 2; c.beginPath(); c.moveTo(Xc, PAD.t); c.lineTo(Xc, h - PAD.b); c.stroke();
 }
 $('go4').addEventListener('click', () => go(4));
-onEnter[3] = () => { if (fixImg) { fixWH = ''; drawFix(); } };
+onEnter[3] = () => { if (fixImg) { fixWH = ''; drawFix(); } setupPlay(); };
 
 /* ---------- 공통: 그래프 ---------- */
 const PAD = { l: 58, r: 14, t: 14, b: 40 };
@@ -1385,7 +1558,7 @@ onEnter[4] = () => { if (needTrack()) return; dnOptions(); drawStrobe(); };
 $('sMode').addEventListener('change', drawStrobe); $('sLab').addEventListener('change', drawStrobe);
 function drawStrobe() {
   const sm = samples(S.dn); if (!sm) return;
-  const r = roi(), cv = $('cvStrobe'), sc = Math.max(1, Math.min(2, 1400 / r.w));
+  const r = roi(), cv = $('cvStrobe'), sc = Math.max(1, Math.min(2, 1800 / r.w)), q = S.q;
   cv.width = Math.round(r.w * sc); cv.height = Math.round(r.h * sc);
   const c = cv.getContext('2d'); c.setTransform(sc, 0, 0, sc, -r.x * sc, -r.y * sc);
   const R = S.ball.R, photo = $('sMode').value === 'photo';
@@ -1398,8 +1571,8 @@ function drawStrobe() {
     c.fillStyle = '#fbfaf7'; c.fillRect(r.x, r.y, r.w, r.h);
     // 자 눈금
     const a = Math.min(S.line.c1, S.line.c2) - 20, b = Math.max(S.line.c1, S.line.c2) + 20;
-    c.strokeStyle = '#333'; c.fillStyle = '#333'; c.lineWidth = 1 / sc; c.font = `${11}px sans-serif`; c.textAlign = 'center';
-    for (let cm = Math.ceil(a); cm <= b; cm++) { const p = toPx(cm), L = cm % 5 ? 5 : 10; c.beginPath(); c.moveTo(p.x, p.y); c.lineTo(p.x - g.nx * L, p.y - g.ny * L); c.stroke(); if (cm % 5 === 0) c.fillText(cm, p.x - g.nx * 18, p.y - g.ny * 18 + 4); }
+    c.strokeStyle = '#333'; c.fillStyle = '#333'; c.lineWidth = 1 / sc; c.font = `${11 * q}px sans-serif`; c.textAlign = 'center';
+    for (let cm = Math.ceil(a); cm <= b; cm++) { const p = toPx(cm), L = (cm % 5 ? 5 : 10) * q; c.beginPath(); c.moveTo(p.x, p.y); c.lineTo(p.x - g.nx * L, p.y - g.ny * L); c.stroke(); if (cm % 5 === 0) c.fillText(cm, p.x - g.nx * 18 * q, p.y - g.ny * 18 * q + 4 * q); }
     const pa = toPx(a), pz = toPx(b); c.beginPath(); c.moveTo(pa.x, pa.y); c.lineTo(pz.x, pz.y); c.stroke();
   }
   const tmpb = document.createElement('canvas');
@@ -1416,13 +1589,13 @@ function drawStrobe() {
       c.fillStyle = photo ? '#9aa0a8' : '#3a4250'; c.strokeStyle = '#111'; c.lineWidth = 1 / sc;
       c.beginPath(); c.arc(at.x, at.y, R, 0, 7); c.fill(); c.stroke();
     }
-    c.fillStyle = '#ff5a2e'; c.beginPath(); c.arc(at.x, at.y, Math.max(1.6, 2.2 / sc), 0, 7); c.fill();
+    c.fillStyle = '#ff5a2e'; c.beginPath(); c.arc(at.x, at.y, Math.max(1.6 * q, 2.2 / sc), 0, 7); c.fill();
     if ($('sLab').checked) {
-      c.font = `bold ${10}px sans-serif`; c.textAlign = 'center';
-      const lx = at.x + g.nx * (R + 12), ly = at.y + g.ny * (R + 12);
-      c.fillStyle = photo ? '#fff' : '#333'; c.strokeStyle = photo ? '#000a' : '#fff'; c.lineWidth = 3 / sc;
+      c.font = `bold ${10 * q}px sans-serif`; c.textAlign = 'center';
+      const lx = at.x + g.nx * (R + 12 * q), ly = at.y + g.ny * (R + 12 * q);
+      c.fillStyle = photo ? '#fff' : '#333'; c.strokeStyle = photo ? '#000a' : '#fff'; c.lineWidth = 3 * q / sc;
       c.strokeText(i, lx, ly + 3); c.fillText(i, lx, ly + 3);
-      if (i + 1 < sm.pts.length) { const dx = sm.seg[i].dx, m = toPx((p.x + sm.pts[i + 1].x) / 2), crowd = Math.abs(dx) / cmPerPx() < 30 && i % 2 ? 12 : 0, mx = m.x + g.nx * (pb - R - 8 - crowd), my = m.y + g.ny * (pb - R - 8 - crowd); c.fillStyle = '#ff5a2e'; c.strokeText(dx.toFixed(2), mx, my); c.fillText(dx.toFixed(2), mx, my); }
+      if (i + 1 < sm.pts.length) { const dx = sm.seg[i].dx, m = toPx((p.x + sm.pts[i + 1].x) / 2), crowd = Math.abs(dx) / cmPerPx() < 30 * q && i % 2 ? 12 * q : 0, mx = m.x + g.nx * (pb - R - 8 * q - crowd), my = m.y + g.ny * (pb - R - 8 * q - crowd); c.fillStyle = '#ff5a2e'; c.strokeText(dx.toFixed(2), mx, my); c.fillText(dx.toFixed(2), mx, my); }
     }
   });
   c.setTransform(1, 0, 0, 1, 0, 0);
@@ -1782,6 +1955,68 @@ function drawDn() {
 $('go8').addEventListener('click', () => go(8));
 
 /* ---------- 게시판 ---------- */
+/* 인터넷 주소(GitHub 등)로 열면 선생님의 '실험 공유 게시판'(구글 시트)으로 보내고, Claude 안에서 열면 원래 게시판을 써요. */
+const APP_NAME = '빗면에서 가속운동 동영상 분석';
+const BOARD = /^https?:$/.test(location.protocol) && !window.claude;
+const lsg = k => { try { return localStorage.getItem(k); } catch { return null; } }, lss = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch { } };
+let LAB = null; try { LAB = JSON.parse(lsg('incline-lab') || 'null'); } catch { }
+const labURL = id => /^https?:\/\//.test(id) ? id : 'https://script.google.com/macros/s/' + encodeURIComponent(id) + '/exec';
+const saveLab = l => { LAB = l; lss('incline-lab', l ? JSON.stringify(l) : null); };
+function parseLab(t) {
+  t = String(t || '').trim(); if (/^\d{3,8}$/.test(t)) return LAB && LAB.id ? { id: LAB.id, code: t } : null;
+  try { const q = new URL(t).searchParams, id = q.get('lab'), c = q.get('s'); if (id) return { id, code: (c || '').toUpperCase() }; } catch { } return null;
+}
+function showLab(note) {
+  const need = !!(LAB && LAB.id && !LAB.code);
+  $('labRow').style.display = LAB && !need ? 'none' : ''; $('labChange').hidden = !LAB || need;
+  $('labLinkLab').textContent = need ? '실험실 코드 (숫자 4자리)' : '선생님이 준 연결 링크';
+  $('labLink').placeholder = need ? '예: 4821' : '링크 붙여 넣기'; $('labLink').inputMode = need ? 'numeric' : 'url';
+  $('labInfo').innerHTML = need ? '선생님 시트에 연결돼 있어요. 칠판의 <b>실험실 코드</b>를 넣으세요.'
+    : LAB ? `연결된 실험실: <b>${esc(LAB.name || LAB.code)}</b> (${esc(LAB.code)})${LAB.open === false ? ' · <b>지금은 받지 않아요</b>' : ''}${note ? '<br>' + esc(note) : ''}`
+    : '선생님이 보여 준 QR을 휴대폰 카메라로 찍거나, 받은 연결 링크를 붙여 넣으세요.';
+}
+async function checkLab() {
+  if (!LAB || !LAB.code) { showLab(); return; } showLab('확인하는 중…');
+  try {
+    const j = await (await fetch(labURL(LAB.id) + '?action=lab&code=' + encodeURIComponent(LAB.code))).json();
+    if (j.ok) { saveLab({ ...LAB, name: j.name, open: j.open }); showLab(); }
+    else showLab(j.error === 'no_lab' ? '이 실험실 코드를 찾지 못했어요. 코드를 다시 확인하세요.' : '실험실을 확인하지 못했어요.');
+  } catch { showLab('선생님 시트에 연결하지 못했어요. 인터넷 연결이나 링크를 확인하세요.'); }
+}
+function setupBoard() {
+  $('boardBox').hidden = false; $('idRow').style.display = 'none';
+  $('submit').textContent = '선생님께 보내기'; $('againTip').textContent = '다시 보내면 새 결과로 추가돼요. 선생님 화면에는 팀별 최신 결과가 보여요.';
+  $('classTitle').textContent = '내 결과: 기울기와 가속도'; $('postsTitle').hidden = true; $('posts').hidden = true;
+  $('team').value = lsg('incline-team') || '';
+  const connect = () => { const l = parseLab($('labLink').value); if (!l) { $('subMsg').innerHTML = `<span class="err">${LAB && LAB.id ? '실험실 코드(숫자)를' : '선생님이 준 연결 링크를'} 넣어 주세요.</span>`; return; } $('subMsg').textContent = ''; $('labLink').value = ''; saveLab(l); checkLab(); };
+  $('labOk').addEventListener('click', connect); $('labLink').addEventListener('keydown', e => { if (e.key === 'Enter') connect(); });
+  $('labChange').addEventListener('click', () => { saveLab(LAB && LAB.id ? { id: LAB.id, code: '' } : null); showLab(); $('labLink').focus(); });
+  const q = new URLSearchParams(location.search), id = q.get('lab'), c = q.get('s');
+  if (id) { saveLab({ id, code: c ? c.toUpperCase() : (LAB && LAB.id === id ? LAB.code || '' : '') }); try { history.replaceState(null, '', location.pathname + location.hash); } catch { } }
+  checkLab();
+}
+async function sendBoard() {
+  const err = t => { $('subMsg').innerHTML = `<span class="err">${esc(t)}</span>`; };
+  if (!S.ready) return err('먼저 분석을 마쳐 주세요.');
+  if (!LAB || !LAB.code) return err('먼저 위에서 선생님 실험실에 연결해 주세요.');
+  const team = $('team').value.trim(); if (!team) { $('team').focus(); return err('팀 이름을 써 주세요.'); } lss('incline-team', team);
+  dnOptions(); drawStrobe(); updCompare();
+  const r = S.result, note = $('errNote').value.trim().slice(0, 1500), src = sources.filter((s, i) => $('src' + i).checked), D = +$('ballD').value;
+  const data = [['가속도 (측정)', `${r.a.toFixed(1)} ± ${r.da.toFixed(1)} cm/s²`]];
+  if (r.th != null) data.push(['기울기 θ', `${r.th.toFixed(2)} ± ${r.dth.toFixed(2)}°`], ['이론 가속도 (구름)', `${r.roll.toFixed(1)} cm/s²`], ['이론과 차이', `${r.err >= 0 ? '+' : ''}${r.err.toFixed(1)} %`]);
+  if (D > 0) data.push(['구슬 지름', D + ' cm']);
+  data.push(['영상', `${S.fps.toFixed(0)} fps · 사용한 프레임 ${valid().length}개`], ['스트로보 간격', S.dn + '프레임']);
+  if (src.length) data.push(['오차 원인', src.join(', ')]);
+  for (let i = 0; i < note.length; i += 300) data.push([i ? '관찰 (이어서)' : '관찰', note.slice(i, i + 300)]);   // 시트는 한 칸에 300자까지 받음
+  const summary = `a = ${r.a.toFixed(1)} cm/s²` + (r.th != null ? ` · θ = ${r.th.toFixed(2)}° · 이론과 차이 ${r.err >= 0 ? '+' : ''}${r.err.toFixed(1)}%` : ' · 기울기 안 넣음');
+  $('submit').disabled = true; $('subMsg').textContent = '보내는 중…';
+  try {
+    const j = await (await fetch(labURL(LAB.id), { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'submit', lab: LAB.code, team, app: APP_NAME, summary, data, img: thumb(44000) }) })).json();
+    if (j.ok) $('subMsg').innerHTML = `<span class="okc">'${esc(j.lab || LAB.code)}' 실험실로 보냈어요.</span>`;
+    else err({ closed: '선생님이 지금은 결과를 받지 않도록 닫아 두었어요.', no_lab: '실험실 코드를 찾지 못했어요. 코드를 다시 확인하세요.' }[j.error] || '보내지 못했어요. 잠시 뒤 다시 눌러 보세요.');
+  } catch { err('선생님 시트에 연결하지 못했어요. 인터넷 연결을 확인하고, 이 화면을 닫지 말고 다시 눌러 보세요.'); }
+  $('submit').disabled = false;
+}
 let db = null, me = null, posts = [];
 onEnter[8] = () => { drawMySum(); drawClass(); };
 function drawMySum() {
@@ -1789,6 +2024,7 @@ function drawMySum() {
   $('mySum').innerHTML = r ? `<b>가속도</b><span>${r.a.toFixed(1)} ± ${r.da.toFixed(1)} cm/s²</span><b>기울기</b><span>${r.th != null ? r.th.toFixed(2) + '°' : '아직 안 넣음'}</span><b>이론(구름)</b><span>${r.roll != null ? r.roll.toFixed(1) + ' cm/s²' : '-'}</span><b>차이</b><span>${r.err != null ? r.err.toFixed(1) + ' %' : '-'}</span>` : '<b>결과</b><span>먼저 분석을 마쳐 주세요.</span>';
 }
 (async () => {
+  if (BOARD) { setupBoard(); return; }
   try {
     db = await window.claude?.use?.('db');
     const user = await window.claude?.use?.('user');
@@ -1798,13 +2034,14 @@ function drawMySum() {
     db.collection('posts').onSnapshot(snap => { clearTimeout(to); posts = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (b.at || 0) - (a.at || 0)); renderPosts(); drawClass(); }, () => { clearTimeout(to); $('posts').innerHTML = '<p class="tip">게시판을 불러오지 못했어요.</p>'; });
   } catch { }
 })();
-function thumb() {
+function thumb(max = 60000) {
   const cv = $('cvStrobe'); if (!cv.width || cv.width < 10) return '';
   const w = 520, h = Math.round(cv.height * w / cv.width), t = document.createElement('canvas'); t.width = w; t.height = h; t.getContext('2d').drawImage(cv, 0, 0, w, h);
-  let q = 0.6, u = t.toDataURL('image/jpeg', q); while (u.length > 60000 && q > 0.25) { q -= 0.1; u = t.toDataURL('image/jpeg', q); }
-  return u.length > 60000 ? '' : u;
+  let q = 0.6, u = t.toDataURL('image/jpeg', q); while (u.length > max && q > 0.25) { q -= 0.1; u = t.toDataURL('image/jpeg', q); }
+  return u.length > max ? '' : u;
 }
 $('submit').addEventListener('click', async () => {
+  if (BOARD) return sendBoard();
   if (!db || !me) { $('subMsg').textContent = '로그인한 상태에서만 제출할 수 있어요.'; return; }
   if (!S.ready) { $('subMsg').textContent = '먼저 분석을 마쳐 주세요.'; return; }
   if (!$('sid').value.trim() || !$('sname').value.trim()) { $('subMsg').innerHTML = '<span class="err">학번과 이름을 넣어 주세요.</span>'; return; }
